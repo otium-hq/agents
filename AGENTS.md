@@ -255,7 +255,7 @@ All of these repos live in ~/otium-hq.
 | role | repos |
 |---|---|
 | 🧔 devops-engineer | playbooks, dotfiles |
-| 🤖 android-engineer | watch, launcher, tv-launcher, icons |
+| 🤖 android-engineer | watch, launcher, tv-launcher |
 | 🧠 ai-engineer | agents |
 | ⚙️ backend-engineer | wger, epub-audiobook |
 | 🛰️ embedded-engineer | body-ble |
