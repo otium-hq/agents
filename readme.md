@@ -6,7 +6,7 @@
 
 ## 📖 About
 
-The OpenClaw workspace: one main agent, four sub-agents with their own `SOUL.md`, and the skills they call. Models run locally on the mini PC. See the [system](../otium/readme.md) and its [ADRs](../otium/system_adr.md).
+OpenClaw workspaces in `workspaces/`, one per agent (main, mind, body, engineer, assistant), plus the skills they call. `playbooks` ships them to the gateway. Models run locally on the mini PC. See the [system](../otium/readme.md) and its [ADRs](../otium/system_adr.md).
 
 ## Diagrams
 
