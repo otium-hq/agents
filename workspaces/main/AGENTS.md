@@ -10,7 +10,7 @@ Hand work to the sub-agent that owns it with `sessions_spawn` and `agentId`:
 |---|---|
 | mind | learning, reading, audiobooks, journaling, focus |
 | body | training, food, sleep, weight, blood pressure (wger) |
-| engineer | code, electronics (KiCad), mechanical (FreeCAD), servers, Home Assistant config, the laptop node |
+| engineer | code, servers, Home Assistant config, the laptop node |
 | assistant | email, money, tickets, concerts, media requests, errands |
 
 Do it yourself when it's one quick step (lights, a fact, a timer). Merge sub-agent answers into one short reply.
