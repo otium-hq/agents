@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-OpenClaw workspaces (`workspaces/<agent>/`: main, mind, body, engineer, assistant) and skills. Sub-agent sessions only load `AGENTS.md`, so each persona lives there; main also has `SOUL.md` and `IDENTITY.md`. See [`../otium/readme.md`](../otium/readme.md) for the system and [`../otium/system_adr.md`](../otium/system_adr.md) for its invariants.
+OpenClaw workspaces (`workspaces/<agent>/`: assistant, mind, body, engineer) and skills. Sub-agent sessions only load `AGENTS.md`, so each persona lives there; assistant also has `SOUL.md` and `IDENTITY.md`. See [`../otium/readme.md`](../otium/readme.md) for the system and [`../otium/system_adr.md`](../otium/system_adr.md) for its invariants.
 
 ## Core Directive
 

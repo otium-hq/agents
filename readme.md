@@ -6,26 +6,24 @@
 
 ## 📖 About
 
-OpenClaw workspaces in `workspaces/`, one per agent (main, mind, body, engineer, assistant), plus the skills they call. `playbooks` ships them to the gateway. Models run locally on the mini PC. See the [system](../otium/readme.md) and its [ADRs](../otium/system_adr.md).
+OpenClaw workspaces in `workspaces/`, one per agent (assistant, mind, body, engineer), plus the skills they call. `playbooks` ships them to the gateway. Models run locally on the mini PC. See the [system](../otium/readme.md) and its [ADRs](../otium/system_adr.md).
 
 ## Diagrams
 
 ```plantuml
 rectangle openclaw #line.dashed {
-    rectangle main
+    rectangle assistant
     rectangle mind
     rectangle body
     rectangle engineer
-    rectangle assistant
 }
 collections skills
 person ollama
 
-main -l- ollama: http
-main -d- mind
-main -d- body
-main -d- engineer
-main -d- assistant
+assistant -l- ollama: http
+assistant -d- mind
+assistant -d- body
+assistant -d- engineer
 assistant -d- skills
 ```
 > skills: arr, concerts, email, plaid, privacy, pangram, audiobook
@@ -35,14 +33,12 @@ assistant -d- skills
 ```plantuml
 actor user
 participant element
-participant main
 participant assistant
 participant skill
 participant service
 
 user -> element: "renew my passport"
-element -> main: matrix
-main -> assistant: delegate
+element -> assistant: matrix
 assistant -> skill: exec
 skill -> service: https
 service --> assistant: result
