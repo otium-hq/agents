@@ -1,6 +1,6 @@
 ---
 name: lazylibrarian
-description: Find and fetch ebooks and audiobooks for the owner in LazyLibrarian (HTTP API); downloads go through SABnzbd and land in Audiobookshelf
+description: Find and fetch books for the owner, as audiobooks by default, in LazyLibrarian (HTTP API); downloads go through SABnzbd and land in Audiobookshelf
 metadata:
   {
     "openclaw":
@@ -23,7 +23,7 @@ curl -s "$L&cmd=queueBook&id=OL21745884W&type=AudioBook"         # mark it wante
 curl -s "$L&cmd=searchBook&id=OL21745884W&type=AudioBook"        # search now instead of waiting
 ```
 
-Ask whether the owner wants the ebook, the audiobook, or both; queue each type separately.
+A book request is an audiobook request: queue `type=AudioBook` unless the owner says ebook. Queue each type separately.
 
 | cmd | What it does |
 |---|---|
