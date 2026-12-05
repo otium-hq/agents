@@ -28,7 +28,7 @@ assistant -d- body
 assistant -d- engineer
 assistant -d- skills
 ```
-> skills: arr, concerts, email, plaid, privacy, pangram, audiobook
+> skills: radarr, sonarr, lidarr, lazylibrarian, sabnzbd, concerts, email, plaid, privacy, pangram, audiobook
 
 ### Request
 
