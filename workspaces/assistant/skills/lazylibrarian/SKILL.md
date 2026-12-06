@@ -23,7 +23,7 @@ curl -s "$L&cmd=queueBook&id=OL21745884W&type=AudioBook"         # mark it wante
 curl -s "$L&cmd=searchBook&id=OL21745884W&type=AudioBook"        # search now instead of waiting
 ```
 
-A book request is an audiobook request: queue `type=AudioBook` unless the owner says ebook, then `searchBook` with `wait=1`. If the book isn't in `getSnatched` afterwards, there's no audiobook out there: queue and search the `eBook` too. Every ebook without an audiobook is voiced automatically within the hour and shows up in Audiobookshelf.
+A book request is an audiobook request: queue `type=AudioBook` unless the owner says ebook, then `searchBook` with `wait=1`. If the book isn't in `getSnatched` afterwards, there's no audiobook out there: queue and search the `eBook` too. Every ebook without an audiobook is voiced automatically (starts within 15 minutes; a long book takes a few hours) and then shows up in Audiobookshelf.
 
 | cmd | What it does |
 |---|---|
