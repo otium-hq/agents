@@ -6,7 +6,7 @@
 
 ## 📖 About
 
-OpenClaw workspaces in `workspaces/`, one per agent (assistant, mind, body, engineer), plus the skills they call. `playbooks` ships them to the gateway. Agents run on DeepSeek V4 Pro, with a local model in Ollama as the fallback. See the [system](../otium/readme.md) and its [ADRs](../otium/system_adr.md).
+OpenClaw workspaces in `workspaces/`, one per agent (assistant, mind, body, engineer, frontdesk), plus the skills they call. `playbooks` ships them to the gateway. Agents run on DeepSeek V4 Pro, with a local model in Ollama as the fallback. See the [system](../otium/readme.md) and its [ADRs](../otium/system_adr.md).
 
 ## Diagrams
 
