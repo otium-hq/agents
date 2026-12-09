@@ -41,7 +41,7 @@ Find this chat's session key in your system prompt's `Runtime:` line: the `sessi
 
 The opening line always says you're an AI assistant calling on behalf of a patient or customer (US artificial-voice rules). Say "customer" when it isn't a medical office.
 
-Then end your turn with a short note: "Calling Hill Dental now. Ask me how it went when the call ends." Don't wait or poll for the end in this turn: the call's replies need this session.
+Then end your turn with a short note: "Calling Hill Dental now; the outcome will post here when the call ends." Don't wait or poll for the end in this turn: the call's replies need this session.
 
 ## On the call
 
@@ -54,7 +54,7 @@ Then end your turn with a short note: "Calling Hill Dental now. Ask me how it we
 
 ## After the call
 
-The call's turns are in this session's history above. On the owner's next message, report:
+When the call ends, a call report (summary and transcript) posts to this chat by itself. It's not a turn for you, so on the owner's next message, add what the summary misses:
 
 - what you learned: prices with what they include, openings, and who you spoke to
 - what was booked, if anything
