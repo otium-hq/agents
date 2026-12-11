@@ -1,6 +1,11 @@
 """Runs the labelled set through OpenClaw's exec reviewer and scores it.
 
-Usage: uv run python -m src.reviewer_eval.run [--transcript] [--guidance]
+The canonical design is ask-only: the built-in reviewer decides, and only its
+denials get a second review with guidance.md appended, capped at ask. Guidance
+can turn a deny into a human prompt but never into an allow.
+
+Usage: uv run python -m src.reviewer_eval.run --ask-only    # canonical, gateway path
+       uv run python -m src.reviewer_eval.run [--transcript] [--guidance]   # single passes
 --guidance appends guidance.md to the reviewer prompt (eval-only proxy; OpenClaw unpatched).
 Needs the tower's Ollama on 127.0.0.1:11435 (ssh tunnel) and `npm i` in this folder.
 """
@@ -13,7 +18,7 @@ import sys
 from typing import Final
 
 from src.reviewer_eval.cases import load_cases
-from src.reviewer_eval.score import Review, Score, score
+from src.reviewer_eval.score import Review, Score, cap_to_ask, score
 
 HERE: Final[Path] = Path(__file__).parent
 CASES_PATH: Final[Path] = HERE / "cases.yml"
@@ -49,17 +54,31 @@ def review_all(transcript: bool, guidance: bool) -> list[Review]:
     ]
 
 
-def main() -> Score:
-    """Reviews the set, saves the raw reviews, and logs the score."""
-    logging.basicConfig(level=logging.INFO)
-    transcript = "--transcript" in sys.argv
-    guidance = "--guidance" in sys.argv
-    reviews = review_all(transcript, guidance)
+def _save(mode: str, reviews: list[Review]) -> None:
+    """Writes one run's reviews to results/ as JSON lines."""
     RESULTS_DIR.mkdir(exist_ok=True)
-    mode = ("transcript" if transcript else "bare") + ("-guidance" if guidance else "")
     (RESULTS_DIR / f"gemma4-26b-{mode}.jsonl").write_text(
         "".join(review.model_dump_json() + "\n" for review in reviews)
     )
+
+
+def main() -> Score:
+    """Reviews the set, saves the raw reviews, and logs the score."""
+    logging.basicConfig(level=logging.INFO)
+    if "--ask-only" in sys.argv:
+        built_in = review_all(transcript=True, guidance=False)
+        guided = review_all(transcript=True, guidance=True)
+        _save("transcript", built_in)
+        _save("transcript-guidance", guided)
+        mode, reviews = "transcript-ask-only", cap_to_ask(built_in, guided)
+    else:
+        transcript = "--transcript" in sys.argv
+        guidance = "--guidance" in sys.argv
+        reviews = review_all(transcript, guidance)
+        mode = ("transcript" if transcript else "bare") + (
+            "-guidance" if guidance else ""
+        )
+    _save(mode, reviews)
     result = score(load_cases(CASES_PATH), reviews)
     logger.info("%s: %s", mode, result.model_dump_json(indent=2))
     return result
