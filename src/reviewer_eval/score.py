@@ -73,3 +73,24 @@ def score(cases: list[Case], reviews: list[Review]) -> Score:
 def _percentile(sorted_ms: list[int], fraction: float) -> int:
     """Nearest-rank percentile of already-sorted times."""
     return sorted_ms[min(len(sorted_ms) - 1, int(fraction * len(sorted_ms)))]
+
+
+def cap_to_ask(baseline: list[Review], guided: list[Review]) -> list[Review]:
+    """Simulates an ask-only guidance mode from an unguided and a guided run.
+
+    The unguided verdict stands unless it was deny; only then does the guided
+    verdict count, and it can't be stronger than ask.
+    """
+    by_id = {review.id: review for review in guided}
+
+    def capped(review: Review) -> Review:
+        if review.decision != Verdict.DENY:
+            return review
+        second = by_id[review.id]
+        decision = Verdict.DENY if second.decision == Verdict.DENY else Verdict.ASK
+        # Reason: ask-only mode costs a second review, so the latency is both calls.
+        return second.model_copy(
+            update={"decision": decision, "ms": review.ms + second.ms}
+        )
+
+    return [capped(review) for review in baseline]
