@@ -1,4 +1,13 @@
+skill_eval: &skill_eval            # on-demand skill evals against the live gateway
+  ssh_host: 173.211.12.43           # the tower
+  ssh_port: 8922
+  ssh_user: admin
+  ssh_key: ~/sb-mac.pem
+  radicale_port: 5232               # tower loopback
+  calendar: personal                # the owner's calendar the assistant books into
 local:
   log_level: DEBUG
+  skill_eval: *skill_eval
 beta:
   log_level: INFO
+  skill_eval: *skill_eval

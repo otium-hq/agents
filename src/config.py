@@ -17,8 +17,20 @@ class LogLevel(enum.StrEnum):
     DEBUG = "DEBUG"
 
 
+class SkillEvalConfig(BaseModel):
+    """Where the skill evals reach the live gateway and the owner's calendar."""
+
+    ssh_host: str
+    ssh_port: int
+    ssh_user: str
+    ssh_key: str
+    radicale_port: int
+    calendar: str
+
+
 class Config(BaseModel):  # noqa: D101
     log_level: LogLevel
+    skill_eval: SkillEvalConfig
 
 
 class _ConfigMap(BaseModel):

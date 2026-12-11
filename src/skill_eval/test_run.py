@@ -1,0 +1,101 @@
+import contextlib
+from typing import Optional
+
+from src.skill_eval.cases import Case
+from src.config import SkillEvalConfig
+from src.skill_eval.run import CalendarLogin, Outcome, check
+
+CFG = SkillEvalConfig(
+    ssh_host="h",
+    ssh_port=22,
+    ssh_user="u",
+    ssh_key="k",
+    radicale_port=5232,
+    calendar="personal",
+)
+LOGIN = CalendarLogin(
+    user="owner",
+    password="pw",  # noqa: S106  # nosec B106: test fixture
+)
+
+
+class FakeTower:
+    """Records argv sent to the tower and answers like the gateway would."""
+
+    def __init__(self, reply: str) -> None:
+        self.reply = reply
+        self.calls: list[list[str]] = []
+        self.stdins: list[Optional[str]] = []
+
+    def __call__(self, argv: list[str], stdin: Optional[str] = None) -> str:
+        """Records the call; only agent turns get the canned reply."""
+        self.calls.append(argv)
+        self.stdins.append(stdin)
+        return self.reply if "agent" in argv else ""
+
+
+def test_check_passes_when_the_reply_holds_the_expected_value() -> None:
+    """A plain case passes when the agent's reply contains expect."""
+    # arrange
+    case = Case(
+        id="radarr",
+        agent="assistant",
+        message="list root folders",
+        expect="/data/media/movies",
+    )
+    tower = FakeTower(reply="/data/media/movies\n")
+    expected = Outcome(id="radarr", passed=True, reply="/data/media/movies")
+    # act
+    actual = check(case, tower, cfg=CFG, login=LOGIN)
+    # assert
+    assert actual == expected
+
+
+def test_calendar_case_seeds_the_event_and_always_removes_it() -> None:
+    """The seeded event is deleted even when the agent turn fails."""
+    # arrange
+    case = Case(
+        id="calendar",
+        agent="assistant",
+        message="list my events",
+        expect="Otter grooming",
+        seed_event=True,
+    )
+    tower = FakeTower(reply="")
+
+    def failing_turn(argv: list[str], stdin: Optional[str] = None) -> str:
+        """Fails the agent turn, passes everything else to the fake tower."""
+        if "agent" in argv:
+            raise RuntimeError("turn failed")
+        return tower(argv, stdin)
+
+    expected = ["PUT", "DELETE"]
+    # act
+    with contextlib.suppress(RuntimeError):
+        check(case, failing_turn, cfg=CFG, login=LOGIN)
+    actual = [call[call.index("-X") + 1] for call in tower.calls]
+    # assert
+    assert actual == expected
+
+
+def test_expected_version_comes_from_the_running_container_tag() -> None:
+    """expect_tag_of resolves to the version part of the live image tag."""
+    # arrange
+    case = Case(
+        id="lazylibrarian",
+        agent="assistant",
+        message="get the version",
+        expect_tag_of="acquire-lazylibrarian-1",
+    )
+
+    def tower(argv: list[str], _stdin: Optional[str] = None) -> str:
+        """Answers docker inspect with an image tag, anything else as the agent."""
+        if argv[:2] == ["docker", "inspect"]:
+            return "lscr.io/linuxserver/lazylibrarian:9427867b-ls415@sha256:f2953d96\n"
+        return "Version 9427867b"
+
+    expected = Outcome(id="lazylibrarian", passed=True, reply="Version 9427867b")
+    # act
+    actual = check(case, tower, cfg=CFG, login=LOGIN)
+    # assert
+    assert actual == expected
