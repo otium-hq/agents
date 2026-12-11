@@ -13,6 +13,8 @@ class Case(BaseModel):
 
     The reply must contain expect, or, with expect_tag_of, the version part of
     that container's running image tag (so image bumps don't break the case).
+    With expect_exec, the turn must have run that shell command and no raw
+    settings write; the reply isn't checked.
     """
 
     id: str
@@ -20,12 +22,20 @@ class Case(BaseModel):
     message: str
     expect: Optional[str] = None
     expect_tag_of: Optional[str] = None
+    expect_exec: Optional[str] = None
     seed_event: bool = False
 
     @model_validator(mode="after")
     def _one_expectation(self) -> Self:
-        if (self.expect is None) == (self.expect_tag_of is None):
-            raise ValueError(f"{self.id}: set exactly one of expect, expect_tag_of")
+        set_ = [
+            x
+            for x in (self.expect, self.expect_tag_of, self.expect_exec)
+            if x is not None
+        ]
+        if len(set_) != 1:
+            raise ValueError(
+                f"{self.id}: set exactly one of expect, expect_tag_of, expect_exec"
+            )
         return self
 
 

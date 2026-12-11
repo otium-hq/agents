@@ -1,9 +1,11 @@
+import json
 import contextlib
 from typing import Optional
 
 from src.skill_eval.cases import Case
 from src.config import SkillEvalConfig
 from src.skill_eval.run import CalendarLogin, Outcome, check
+from src.skill_eval.tower import Tower
 
 CFG = SkillEvalConfig(
     ssh_host="h",
@@ -97,5 +99,59 @@ def test_expected_version_comes_from_the_running_container_tag() -> None:
     expected = Outcome(id="lazylibrarian", passed=True, reply="Version 9427867b")
     # act
     actual = check(case, tower, cfg=CFG, login=LOGIN)
+    # assert
+    assert actual == expected
+
+
+def _exec_event(command: str) -> str:
+    """One runtime exec tool call, shaped like a real trajectory events.jsonl line."""
+    return json.dumps(
+        {
+            "source": "runtime",
+            "type": "tool.call",
+            "data": {
+                "toolCallId": "t:exec:1",
+                "name": "exec",
+                "args": {"command": command, "node": "phone sudo"},
+            },
+        }
+    )
+
+
+def test_exec_case_passes_only_when_otium_settings_ran_and_no_raw_write() -> None:
+    """expect_exec checks the shell commands the turn ran, not the reply."""
+    # arrange
+    case = Case(
+        id="phone",
+        agent="assistant",
+        message="set my screen timeout to 2 minutes",
+        expect_exec="/system_ext/bin/otium-settings screen_timeout 120",
+    )
+    runs = {
+        "tool": [_exec_event("/system_ext/bin/otium-settings screen_timeout 120")],
+        "raw": [_exec_event("settings put system screen_off_timeout 120000")],
+        "both": [
+            _exec_event("settings put system screen_off_timeout 120000"),
+            _exec_event("/system_ext/bin/otium-settings screen_timeout 120"),
+        ],
+    }
+
+    def tower_for(events: list[str]) -> Tower:
+        def tower(argv: list[str], _stdin: Optional[str] = None) -> str:
+            """Replies as the agent, and serves the exported events.jsonl."""
+            if argv[-1].endswith("events.jsonl"):
+                return "\n".join(events) + "\n"
+            if "export-trajectory" in argv:
+                return '{"outputDir": "/app/.openclaw/trajectory-exports/x"}'
+            return "Done." if "agent" in argv else ""
+
+        return tower
+
+    expected = {"tool": True, "raw": False, "both": False}
+    # act
+    actual = {
+        name: check(case, tower_for(events), cfg=CFG, login=LOGIN).passed
+        for name, events in runs.items()
+    }
     # assert
     assert actual == expected

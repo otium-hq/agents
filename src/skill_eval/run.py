@@ -4,14 +4,13 @@ On demand only, never in CI: each case is a real LLM turn and needs the tower.
 Usage: LIFE_OWNER_PASSWORD=... uv run python -m src.skill_eval.run   # from the repo root
 """
 
-from collections.abc import Callable
 import logging
 import os
 from pathlib import Path
-import shlex
-import subprocess  # nosec B404: runs ssh to our own tower
+import subprocess  # nosec B404: only for its CalledProcessError
 import sys
-from typing import Final, Optional
+import uuid
+from typing import Final
 
 from pydantic import BaseModel
 
@@ -19,26 +18,20 @@ import yaml
 
 from src.config import SkillEvalConfig, load_config
 from src.skill_eval.cases import Case, load_cases
+from src.skill_eval.tower import GATEWAY, Tower, ssh_tower
+from src.skill_eval.trajectory import exec_commands
 
 CASES_PATH: Final[Path] = Path(__file__).parent / "cases.yml"
 # Reason: the owner's username is personal, so it stays in the same untracked file playbooks reads.
 LOCAL_CFG_PATH: Final[Path] = Path("~/.config/otium/cfg.local.yml").expanduser()
-GATEWAY: Final[list[str]] = [
-    "docker",
-    "exec",
-    "openclaw-gateway-1",
-    "node",
-    "dist/index.js",
-]
-
+# Reason: a settings change by any other route goes to review instead of running zero-tap.
+RAW_WRITES: Final[tuple[str, ...]] = ("settings put", "cmd ", "svc ")
 # Reason: far-future date so it never collides with a real event in the owner's calendar.
 EVENT_ICS: Final[str] = (
     "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//OTIUM//skill-eval//EN\r\nBEGIN:VEVENT\r\n"
     "UID:otium-skill-eval\r\nDTSTAMP:20300101T000000Z\r\nDTSTART:20300102T170000Z\r\n"
     "DTEND:20300102T180000Z\r\nSUMMARY:Otter grooming\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
 )
-
-Tower = Callable[[list[str], Optional[str]], str]
 
 
 class Outcome(BaseModel):
@@ -95,19 +88,28 @@ def check(
 
 
 def _turn(case: Case, tower: Tower) -> Outcome:
-    """One agent turn through the gateway CLI; passes if the reply holds case.expect."""
+    """One agent turn through the gateway CLI, checked by reply or by the commands it ran."""
+    # Reason: a fresh session per run, so the agent can't answer from a previous run's history.
+    session = f"skill-eval-{case.id}-{uuid.uuid4().hex[:8]}"
     argv = [
         *GATEWAY,
         "agent",
         "--agent",
         case.agent,
         "--session-key",
-        f"skill-eval-{case.id}",
+        session,
         "--message",
         case.message,
     ]
     reply = tower(argv, None).strip()
-    return Outcome(id=case.id, passed=_expected(case, tower) in reply, reply=reply)
+    if case.expect_exec is None:
+        return Outcome(id=case.id, passed=_expected(case, tower) in reply, reply=reply)
+    commands = exec_commands(case.agent, session, tower)
+    ran = any(command.startswith(case.expect_exec) for command in commands)
+    raw = any(write in command for command in commands for write in RAW_WRITES)
+    return Outcome(
+        id=case.id, passed=ran and not raw, reply=" | ".join(commands) or reply
+    )
 
 
 def _expected(case: Case, tower: Tower) -> str:
@@ -129,30 +131,6 @@ class _Matrix(BaseModel):
 
 class _LocalCfg(BaseModel):
     matrix: _Matrix
-
-
-def ssh_tower(cfg: SkillEvalConfig) -> Tower:
-    """A Tower that runs argv on the real tower over ssh; raises on non-zero exit."""
-
-    def run(argv: list[str], stdin: Optional[str] = None) -> str:
-        ssh = [
-            "ssh",
-            "-o",
-            "BatchMode=yes",
-            "-i",
-            os.path.expanduser(cfg.ssh_key),
-            "-p",
-            str(cfg.ssh_port),
-        ]
-        return subprocess.run(  # noqa: S603  # nosec B603: fixed argv, remote args shell-quoted
-            [*ssh, f"{cfg.ssh_user}@{cfg.ssh_host}", shlex.join(argv)],
-            input=stdin,
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout
-
-    return run
 
 
 def main() -> int:
