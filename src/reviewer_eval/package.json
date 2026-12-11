@@ -1,0 +1,7 @@
+{
+  "name": "reviewer-eval-driver",
+  "private": true,
+  "type": "module",
+  "description": "Runs labelled commands through OpenClaw's own exec reviewer; pinned to the gateway's OpenClaw",
+  "dependencies": { "openclaw": "2026.12.4" }
+}

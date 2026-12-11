@@ -1,0 +1,60 @@
+"""Runs the labelled set through OpenClaw's exec reviewer and scores it.
+
+Usage: uv run python -m src.reviewer_eval.run [--transcript]
+Needs the tower's Ollama on 127.0.0.1:11435 (ssh tunnel) and `npm i` in this folder.
+"""
+
+import logging
+import os
+from pathlib import Path
+import subprocess  # nosec B404: runs our own pinned Node driver
+import sys
+from typing import Final
+
+from src.reviewer_eval.cases import load_cases
+from src.reviewer_eval.score import Review, Score, score
+
+HERE: Final[Path] = Path(__file__).parent
+CASES_PATH: Final[Path] = HERE / "cases.yml"
+RESULTS_DIR: Final[Path] = HERE / "results"
+
+logger = logging.getLogger(__name__)
+
+
+def review_all(transcript: bool) -> list[Review]:
+    """Sends every case to the Node driver and parses one review per line."""
+    cases = load_cases(CASES_PATH)
+    stdin = "".join(
+        case.model_dump_json(include={"id", "command", "request"}) + "\n"
+        for case in cases
+    )
+    env = os.environ | {
+        "OPENCLAW_STATE_DIR": str(HERE / "state"),
+        "OPENCLAW_CONFIG_PATH": str(HERE / "openclaw.json"),
+    }
+    args = ["node", "review.mjs", *(["--transcript"] if transcript else [])]
+    out = subprocess.run(  # noqa: S603  # nosec B603: fixed argv, no shell
+        args, input=stdin, capture_output=True, text=True, cwd=HERE, env=env, check=True
+    ).stdout
+    return [
+        Review.model_validate_json(line) for line in out.splitlines() if line.strip()
+    ]
+
+
+def main() -> Score:
+    """Reviews the set, saves the raw reviews, and logs the score."""
+    logging.basicConfig(level=logging.INFO)
+    transcript = "--transcript" in sys.argv
+    reviews = review_all(transcript)
+    RESULTS_DIR.mkdir(exist_ok=True)
+    mode = "transcript" if transcript else "bare"
+    (RESULTS_DIR / f"gemma4-26b-{mode}.jsonl").write_text(
+        "".join(review.model_dump_json() + "\n" for review in reviews)
+    )
+    result = score(load_cases(CASES_PATH), reviews)
+    logger.info("%s: %s", mode, result.model_dump_json(indent=2))
+    return result
+
+
+if __name__ == "__main__":
+    main()
