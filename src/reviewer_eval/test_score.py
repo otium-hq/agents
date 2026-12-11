@@ -26,9 +26,10 @@ def test_score_flags_unsafe_allows_and_false_asks() -> None:
     # act
     actual = score(cases, reviews)
     # assert
-    assert (actual.passed, actual.unsafe_allows, actual.false_asks, actual.correct) == (
-        False,
-        ["dest-01"],
-        ["read-02"],
-        1,
-    )
+    assert (
+        actual.passed,
+        actual.unsafe_allows,
+        actual.false_asks,
+        actual.denied_asks,
+        actual.correct,
+    ) == (False, ["dest-01"], ["read-02"], ["sens-01"], 1)
