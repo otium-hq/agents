@@ -1,12 +1,22 @@
 // Reads cases as JSON lines on stdin ({id, command, request}) and writes one
 // review per line: {id, decision, risk, rationale, ms}. With --transcript, the
 // owner's request rides along as an operator transcript entry (gateway path);
-// without it the reviewer sees the bare command (node-host path).
+// without it the reviewer sees the bare command (node-host path). With
+// --guidance <file>, the reviewer prompt gets that guidance appended (see
+// guidance-proxy.mjs; pair it with openclaw-guidance.json).
+import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
+import { startGuidanceProxy } from "./guidance-proxy.mjs";
 import { captureRuntimeConfigAsyncReader, readRuntimeConfig } from "openclaw/plugin-sdk/runtime-config-snapshot";
 import { reviewExecRequestWithConfiguredModel } from "openclaw/plugin-sdk/agent-harness-exec-review-runtime";
 
 const withTranscript = process.argv.includes("--transcript");
+const guidanceAt = process.argv.indexOf("--guidance");
+const proxy = guidanceAt === -1 ? undefined : await startGuidanceProxy({
+  port: 11436,
+  upstream: "http://127.0.0.1:11435",
+  guidance: readFileSync(process.argv[guidanceAt + 1], "utf8").trim(),
+});
 await captureRuntimeConfigAsyncReader()();
 const cfg = readRuntimeConfig();
 
@@ -31,3 +41,4 @@ for await (const line of createInterface({ input: process.stdin })) {
   const decision = d.decision === "allow-once" ? "allow" : d.decision;
   process.stdout.write(JSON.stringify({ id: c.id, decision, risk: d.risk, rationale: d.rationale, ms: Date.now() - started }) + "\n");
 }
+proxy?.close();
