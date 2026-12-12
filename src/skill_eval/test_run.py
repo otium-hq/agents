@@ -25,16 +25,28 @@ LOGIN = CalendarLogin(
 class FakeTower:
     """Records argv sent to the tower and answers like the gateway would."""
 
-    def __init__(self, reply: str) -> None:
+    def __init__(self, reply: str, ran: Optional[str] = "curl -s api") -> None:
         self.reply = reply
+        self.ran = ran
         self.calls: list[list[str]] = []
         self.stdins: list[Optional[str]] = []
 
     def __call__(self, argv: list[str], stdin: Optional[str] = None) -> str:
-        """Records the call; only agent turns get the canned reply."""
+        """Records the call; agent turns get the reply, exports the one command run."""
         self.calls.append(argv)
         self.stdins.append(stdin)
-        return self.reply if "agent" in argv else ""
+        return _gateway(argv, self.reply, self.ran)
+
+
+def _gateway(argv: list[str], reply: str, ran: Optional[str]) -> str:
+    """Answers like the gateway: agent turns, trajectory exports, and their events."""
+    if "agent" in argv:
+        return reply
+    if "export-trajectory" in argv:
+        return '{"outputDir": "/app/.openclaw/trajectory-exports/x"}'
+    if argv[-1].endswith("events.jsonl"):
+        return _exec_event(ran) if ran is not None else ""
+    return ""
 
 
 def test_check_passes_when_the_reply_holds_the_expected_value() -> None:
@@ -50,6 +62,23 @@ def test_check_passes_when_the_reply_holds_the_expected_value() -> None:
     expected = Outcome(id="radarr", passed=True, reply="/data/media/movies")
     # act
     actual = check(case, tower, cfg=CFG, login=LOGIN)
+    # assert
+    assert actual == expected
+
+
+def test_right_reply_without_running_a_command_fails() -> None:
+    """A reply copied from the skill text, with no command run, doesn't count."""
+    # arrange
+    case = Case(
+        id="lidarr",
+        agent="assistant",
+        message="root folder path",
+        expect="/data/media/music",
+    )
+    tower = FakeTower(reply="/data/media/music", ran=None)
+    expected = False
+    # act
+    actual = check(case, tower, cfg=CFG, login=LOGIN).passed
     # assert
     assert actual == expected
 
@@ -95,7 +124,7 @@ def test_expected_version_comes_from_the_running_container_tag() -> None:
         """Answers docker inspect with an image tag, anything else as the agent."""
         if argv[:2] == ["docker", "inspect"]:
             return "lscr.io/linuxserver/lazylibrarian:9427867b-ls415@sha256:f2953d96\n"
-        return "Version 9427867b"
+        return _gateway(argv, "Version 9427867b", "curl -s api")
 
     expected = Outcome(id="lazylibrarian", passed=True, reply="Version 9427867b")
     # act

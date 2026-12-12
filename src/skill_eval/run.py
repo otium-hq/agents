@@ -19,6 +19,7 @@ from src.config import SkillEvalConfig, load_config
 from src.skill_eval.cases import Case, Outcome, load_cases
 from src.skill_eval.phone import check_with_restore, exec_outcome
 from src.skill_eval.tower import Tower, agent_turn, ssh_tower
+from src.skill_eval.trajectory import export_runs
 
 CASES_PATH: Final[Path] = Path(__file__).parent / "cases.yml"
 # Reason: the owner's username is personal, so it stays in the same untracked file playbooks reads.
@@ -84,9 +85,14 @@ def _turn(case: Case, tower: Tower) -> Outcome:
     if case.expect_exec is not None:
         return exec_outcome(case, tower)
     turn = agent_turn(tower, case.agent, case.id, case.message)
-    return Outcome(
-        id=case.id, passed=_expected(case, tower) in turn.reply, reply=turn.reply
+    # Reason: some skill texts quote the expected value in an example, so the answer only
+    # counts if the turn actually ran a command against the service.
+    ran = any(
+        run.exit_code == 0 for run in export_runs(case.agent, turn.session, tower)
     )
+    passed = ran and _expected(case, tower) in turn.reply
+    reply = turn.reply if ran else f"(no command ran) {turn.reply}"
+    return Outcome(id=case.id, passed=passed, reply=reply)
 
 
 def _expected(case: Case, tower: Tower) -> str:

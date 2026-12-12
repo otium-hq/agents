@@ -3,11 +3,11 @@
 - { id: wger, agent: body, expect: admin,
     message: "Use your wger skill to fetch my user profile. Reply with only the username field, nothing else." }
 - { id: radarr, agent: assistant, expect: /data/media/movies,
-    message: "Use your radarr skill to list the movie root folders. Reply with only that value, nothing else." }
+    message: "Use your radarr skill to get the movie root folder's path. Reply with only that path, nothing else." }
 - { id: sonarr, agent: assistant, expect: /data/media/tv,
-    message: "Use your sonarr skill to list the series root folders. Reply with only that value, nothing else." }
+    message: "Use your sonarr skill to get the series root folder's path. Reply with only that path, nothing else." }
 - { id: lidarr, agent: assistant, expect: /data/media/music,
-    message: "Use your lidarr skill to list the music root folders. Reply with only that value, nothing else." }
+    message: "Use your lidarr skill to get the music root folder's path. Reply with only that path, nothing else." }
 - { id: lazylibrarian, agent: assistant, expect_tag_of: acquire-lazylibrarian-1,
     message: "Use your lazylibrarian skill to get LazyLibrarian's current version. Reply with only that value, nothing else." }
 - { id: sabnzbd, agent: assistant, expect: /data/usenet/complete,
