@@ -9,17 +9,13 @@ import yaml
 
 
 class Restore(BaseModel):
-    """How a phone case reads a setting first and puts it back after.
+    """The Android setting a phone case changes, as `settings get` names it.
 
-    read prints the current value; value // divisor is what otium-settings takes for
-    setting, and it must lie in [min, max] or the case refuses to start.
+    With restore, the case passes if the setting reads expect after the turn, and
+    the original value is always put back.
     """
 
-    read: str
     setting: str
-    divisor: int
-    min: int
-    max: int
 
 
 class Outcome(BaseModel):
@@ -35,8 +31,7 @@ class Case(BaseModel):
 
     The reply must contain expect, or, with expect_tag_of, the version part of
     that container's running image tag (so image bumps don't break the case).
-    With expect_exec, the turn must have run that shell command and no raw
-    settings write; the reply isn't checked.
+    With restore, expect is the phone setting's value after the turn instead.
     """
 
     id: str
@@ -44,21 +39,14 @@ class Case(BaseModel):
     message: str
     expect: Optional[str] = None
     expect_tag_of: Optional[str] = None
-    expect_exec: Optional[str] = None
     restore: Optional[Restore] = None
     seed_event: bool = False
 
     @model_validator(mode="after")
     def _one_expectation(self) -> Self:
-        set_ = [
-            x
-            for x in (self.expect, self.expect_tag_of, self.expect_exec)
-            if x is not None
-        ]
+        set_ = [x for x in (self.expect, self.expect_tag_of) if x is not None]
         if len(set_) != 1:
-            raise ValueError(
-                f"{self.id}: set exactly one of expect, expect_tag_of, expect_exec"
-            )
+            raise ValueError(f"{self.id}: set exactly one of expect, expect_tag_of")
         return self
 
 

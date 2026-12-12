@@ -15,20 +15,20 @@ Last run, 2026-12-11: 7/7 on the gateway's agent model, `deepseek-v4-pro`. That'
 
 Each run uses a fresh session, so an agent can't answer from a previous run's history. A reply only counts if the turn also ran at least one command that exited 0. Some skill texts quote the expected value in an example, so the right text alone doesn't prove the skill was used. Each prompt names exactly one field: a root folder has both a `name` (`music`) and a `path` (`/data/media/music`), and an unpinned "that value" let the agent pick either.
 
-A case can also check what the agent ran instead of what it said. With `expect_exec`, the run exports the session's trajectory. It passes only if one shell command starts with that text and exits 0, and none writes a setting another way (`settings put`, `cmd`, `svc`). The export is deleted afterwards.
+A phone case adds `restore` ([`phone.py`](phone.py)). It checks only that Mercury changes the setting and puts it back, not which command he used:
+1. A Mercury turn runs `settings get <setting>`. The value comes from that command's own output in the trajectory, not from his reply.
+2. The case turn asks for the change.
+3. A second read must equal `expect`, or the case fails.
+4. A last turn always asks Mercury to set the original value back, even if the case failed. A third read must show the original, or the run fails loudly.
 
-A phone case adds `restore` ([`phone.py`](phone.py)):
-1. A Mercury turn runs the read command. The value comes from that command's own output in the trajectory, not from his reply.
-2. If otium-settings couldn't put that value back (e.g. a "never" timeout), the case stops with the value before changing anything.
-3. The case runs.
-4. A last turn always restores the value with otium-settings, even if the case failed, and the run fails loudly if that restore didn't run cleanly.
+The phone runs OpenClaw's shipped exec defaults, so each of these turns may need the owner's tap on the phone.
 
 This case joins `cases.yml` once the `phone sudo` node is paired:
 
 ```yaml
-- { id: phone, agent: assistant, expect_exec: /system_ext/bin/otium-settings screen_timeout 120,
+- { id: phone, agent: assistant, expect: "120000",
     message: "Use your phone skill: set my screen timeout to 2 minutes.",
-    restore: { read: settings get system screen_off_timeout, setting: screen_timeout, divisor: 1000, min: 15, max: 1800 } }
+    restore: { setting: system screen_off_timeout } }
 ```
 
 ## Run

@@ -6,7 +6,6 @@ from src.skill_eval.cases import Case
 from src.config import SkillEvalConfig
 from src.skill_eval.cases import Outcome
 from src.skill_eval.run import CalendarLogin, check
-from src.skill_eval.tower import Tower
 
 CFG = SkillEvalConfig(
     ssh_host="h",
@@ -148,42 +147,3 @@ def _exec_event(command: str, exit_code: int = 0, output: str = "") -> str:
         json.dumps({"source": "runtime", "type": kind, "data": body})
         for kind, body in (("tool.call", call), ("tool.result", result))
     )
-
-
-def test_exec_case_passes_only_when_otium_settings_ran_and_no_raw_write() -> None:
-    """expect_exec checks the shell commands the turn ran, not the reply."""
-    # arrange
-    case = Case(
-        id="phone",
-        agent="assistant",
-        message="set my screen timeout to 2 minutes",
-        expect_exec="/system_ext/bin/otium-settings screen_timeout 120",
-    )
-    runs = {
-        "tool": [_exec_event("/system_ext/bin/otium-settings screen_timeout 120")],
-        "raw": [_exec_event("settings put system screen_off_timeout 120000")],
-        "both": [
-            _exec_event("settings put system screen_off_timeout 120000"),
-            _exec_event("/system_ext/bin/otium-settings screen_timeout 120"),
-        ],
-    }
-
-    def tower_for(events: list[str]) -> Tower:
-        def tower(argv: list[str], _stdin: Optional[str] = None) -> str:
-            """Replies as the agent, and serves the exported events.jsonl."""
-            if argv[-1].endswith("events.jsonl"):
-                return "\n".join(events) + "\n"
-            if "export-trajectory" in argv:
-                return '{"outputDir": "/app/.openclaw/trajectory-exports/x"}'
-            return "Done." if "agent" in argv else ""
-
-        return tower
-
-    expected = {"tool": True, "raw": False, "both": False}
-    # act
-    actual = {
-        name: check(case, tower_for(events), cfg=CFG, login=LOGIN).passed
-        for name, events in runs.items()
-    }
-    # assert
-    assert actual == expected

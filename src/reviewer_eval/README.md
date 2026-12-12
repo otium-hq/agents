@@ -2,6 +2,8 @@
 
 How well OpenClaw's exec auto-reviewer judges root shell commands on the owner's phone ("phone sudo"), and what the owner-approved fix looks like. Upstream: [openclaw/openclaw#218088](https://github.com/openclaw/openclaw/issues/218088).
 
+**Parked.** The owner runs OpenClaw's shipped defaults on the laptop and phone sudo: no auto-review and no custom exec policy. Nothing below is deployed.
+
 ## Design: ask-only guidance
 
 1. The built-in reviewer judges the command with OpenClaw's unchanged prompt.

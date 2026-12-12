@@ -17,7 +17,7 @@ import yaml
 
 from src.config import SkillEvalConfig, load_config
 from src.skill_eval.cases import Case, Outcome, load_cases
-from src.skill_eval.phone import check_with_restore, exec_outcome
+from src.skill_eval.phone import check_with_restore
 from src.skill_eval.tower import Tower, agent_turn, ssh_tower
 from src.skill_eval.trajectory import export_runs
 
@@ -81,9 +81,7 @@ def check(
 
 
 def _turn(case: Case, tower: Tower) -> Outcome:
-    """One agent turn, checked by its reply or, for expect_exec, by the commands it ran."""
-    if case.expect_exec is not None:
-        return exec_outcome(case, tower)
+    """One agent turn, checked by its reply."""
     turn = agent_turn(tower, case.agent, case.id, case.message)
     # Reason: some skill texts quote the expected value in an example, so the answer only
     # counts if the turn actually ran a command against the service.
