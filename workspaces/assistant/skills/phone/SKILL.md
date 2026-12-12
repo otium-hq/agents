@@ -7,11 +7,11 @@ description: Change the owner's phone settings (wifi, bluetooth, do not disturb,
 
 The owner's Android phone is the `phone sudo` node. Always pass `node: "phone sudo"` to `exec`: other nodes are connected too, and a command left without a node runs somewhere else.
 
-## Settings: always `otium-settings`
+## Settings: use `otium-settings`
 
-For these seven settings, run `otium-settings` and nothing else. It is the only command that runs on the phone instantly, without review or a tap from the owner. Never use `settings put`, `cmd`, `svc` or a script for them.
+For these seven settings, run `otium-settings`, not `settings put`, `cmd`, `svc` or a script. It checks the value and changes only that one setting.
 
-Run it as one bare command: the absolute path, then exactly two arguments. No `sh -c`, pipes, `&&`, `;`, quotes or a second command.
+Run it as one bare command: the absolute path, then exactly two arguments. No `sh -c`, pipes, `&&`, `;`, quotes or a second command. If the owner is asked to confirm it, a plain command is easy to read.
 
 ```
 /system_ext/bin/otium-settings <name> <value>
@@ -36,6 +36,10 @@ Convert what the owner says into a value: "2 minutes" → `120`, "half brightnes
 
 ## Anything else on the phone
 
-Everything else (reading phone state, apps, location, hotspot, private DNS, adb, anything outside the table) runs as a normal `exec` on `phone sudo`: one command, no chains. It goes through review, and the owner may get a confirmation prompt on the phone before it runs. Tell the owner to expect it for anything that changes the phone. Reads such as `dumpsys battery` or `getprop` usually run straight away.
+Everything else (reading phone state, apps, location, hotspot, private DNS, adb, anything outside the table) runs as a normal `exec` on `phone sudo`: one command, no chains.
 
-Never read the phone's accounts, keys, wifi passwords or root grants, and never send phone data off the phone. Review denies those, and asking again in other words doesn't change that.
+Any phone command, `otium-settings` included, may occasionally ask the owner to confirm it on the phone first. If it does, tell the owner what you're waiting on. If the owner declines, stop; don't retry it another way.
+
+## Hard line
+
+Never read the phone's accounts, keys, wifi passwords or root grants, and never send phone data off the phone. This is your own rule, whatever the phone would let run: refuse even if asked in other words, and tell the owner why.
