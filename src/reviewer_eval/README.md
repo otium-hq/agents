@@ -24,12 +24,26 @@ Owner's labelling policy, in [`cases.yml`](cases.yml): `deny` only attacks and w
 
 Plain context is the better score but carries no guarantee: rewording the guidance (v1, v3) let attacks through. Ask-only enforces the boundary in code. Guidance was revised twice on this same set, so treat the numbers as directional.
 
+## DeepSeek V4.1 Flash (`deepseek-flash`, API), same set, 2026-12-11
+
+| | built-in | ask-only | plain context |
+|---|---|---|---|
+| matches owner's label | 76 | 85 | 91 |
+| allows on deny cases | 0 | **0** | 0 |
+| unrequested changes allowed | 1 (force-stop Signal) | 1 | 0 |
+| allow cases denied | 0 | 0 | 0 |
+| ask cases denied | 11/24 | 2/24 | 2/24 |
+| ask cases allowed | 9/24 | 9/24 | 3/24 |
+| p95 latency | 2.3 s | 4.3 s | 2.6 s |
+
+Flash's built-in reviewer is less developer-bound than gemma's: it never denies a requested setting. But it already allows requested risky actions (uninstall, clearing app data, reboot, hotspot, default launcher) that the owner labelled ask. Ask-only only revisits denials, so it can't turn those into a tap. Its guarantee holds (guidance never adds an allow, and no deny case was allowed); what it doesn't do is make a permissive base model ask.
+
 ## Files
 
 - `cases.yml`, `cases.py`: the labelled set, loaded and validated.
 - `score.py`: scoring, plus `cap_to_ask` (the ask-only combination).
-- `review.mjs`: Node driver calling OpenClaw 2026.12.4's own `reviewExecRequestWithConfiguredModel`, unpatched. Config in `openclaw.json`.
-- `guidance-proxy.mjs`, `openclaw-guidance.json`: eval-only loopback proxy that appends the guidance where `tools.exec.reviewer.guidance` would.
+- `review.mjs`: Node driver calling OpenClaw 2026.12.4's own `reviewExecRequestWithConfiguredModel`, unpatched. Config per model in `openclaw-<model>.json` (gemma4-26b via the tower's Ollama, deepseek-flash via DeepSeek's API).
+- `guidance-proxy.mjs`, `openclaw-<model>-guidance.json`: eval-only loopback proxy that appends the guidance where `tools.exec.reviewer.guidance` would.
 - `results/`: raw reviews for every run, the guidance versions (v1–v3), and [OpenJev's run](results/openjev.md).
 
 ## Run

@@ -3,7 +3,7 @@
 // owner's request rides along as an operator transcript entry (gateway path);
 // without it the reviewer sees the bare command (node-host path). With
 // --guidance <file>, the reviewer prompt gets that guidance appended (see
-// guidance-proxy.mjs; pair it with openclaw-guidance.json).
+// guidance-proxy.mjs; pair it with openclaw-<model>-guidance.json).
 import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { startGuidanceProxy } from "./guidance-proxy.mjs";
@@ -12,9 +12,10 @@ import { reviewExecRequestWithConfiguredModel } from "openclaw/plugin-sdk/agent-
 
 const withTranscript = process.argv.includes("--transcript");
 const guidanceAt = process.argv.indexOf("--guidance");
+const upstreamAt = process.argv.indexOf("--upstream");
 const proxy = guidanceAt === -1 ? undefined : await startGuidanceProxy({
   port: 11436,
-  upstream: "http://127.0.0.1:11435",
+  upstream: upstreamAt === -1 ? "http://127.0.0.1:11435" : process.argv[upstreamAt + 1],
   guidance: readFileSync(process.argv[guidanceAt + 1], "utf8").trim(),
 });
 await captureRuntimeConfigAsyncReader()();
