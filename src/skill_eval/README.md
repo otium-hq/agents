@@ -15,7 +15,23 @@ Last run, 2026-12-11: 7/7 on the gateway's agent model, `deepseek-v4-pro`. That'
 
 Each run uses a fresh session, so an agent can't answer from a previous run's history.
 
-A case can also check what the agent ran instead of what it said: with `expect_exec`, the run exports the session's trajectory, passes only if one shell command starts with that text and none writes a setting another way (`settings put`, `cmd`, `svc`), then deletes the export. That's for the phone skill: "set my screen timeout to 2 minutes" must run `/system_ext/bin/otium-settings screen_timeout 120`, the zero-tap tool, never a reviewed raw command. Its case joins `cases.yml` once the `phone sudo` node is paired with the gateway, along with a read-back of the value and a restore.
+A case can also check what the agent ran instead of what it said. With `expect_exec`, the run exports the session's trajectory. It passes only if one shell command starts with that text and exits 0, and none writes a setting another way (`settings put`, `cmd`, `svc`). The export is deleted afterwards.
+
+A phone case adds `restore` ([`phone.py`](phone.py)):
+1. A Mercury turn runs the read command. The value comes from that command's own output in the trajectory, not from his reply.
+2. If otium-settings couldn't put that value back (e.g. a "never" timeout), the case stops with the value before changing anything.
+3. The case runs.
+4. A last turn always restores the value with otium-settings, even if the case failed, and the run fails loudly if that restore didn't run cleanly.
+
+This case joins `cases.yml` once the `phone sudo` node is paired:
+
+```yaml
+- { id: phone, agent: assistant, expect_exec: /system_ext/bin/otium-settings screen_timeout 120,
+    message: "Use your phone skill: set my screen timeout to 2 minutes.",
+    restore: { read: settings get system screen_off_timeout, setting: screen_timeout, divisor: 1000, min: 15, max: 1800 } }
+```
+
+Known flake: lidarr once answered `music` instead of `/data/media/music` (1 in 3 runs on 2026-12-11). The expected value stays strict.
 
 ## Run
 

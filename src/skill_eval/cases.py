@@ -8,6 +8,28 @@ from pydantic import BaseModel, TypeAdapter, model_validator
 import yaml
 
 
+class Restore(BaseModel):
+    """How a phone case reads a setting first and puts it back after.
+
+    read prints the current value; value // divisor is what otium-settings takes for
+    setting, and it must lie in [min, max] or the case refuses to start.
+    """
+
+    read: str
+    setting: str
+    divisor: int
+    min: int
+    max: int
+
+
+class Outcome(BaseModel):
+    """Whether one case passed, with the reply or the commands it ran."""
+
+    id: str
+    passed: bool
+    reply: str
+
+
 class Case(BaseModel):
     """One question an agent must answer by using its skill.
 
@@ -23,6 +45,7 @@ class Case(BaseModel):
     expect: Optional[str] = None
     expect_tag_of: Optional[str] = None
     expect_exec: Optional[str] = None
+    restore: Optional[Restore] = None
     seed_event: bool = False
 
     @model_validator(mode="after")

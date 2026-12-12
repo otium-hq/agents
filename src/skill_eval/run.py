@@ -9,7 +9,6 @@ import os
 from pathlib import Path
 import subprocess  # nosec B404: only for its CalledProcessError
 import sys
-import uuid
 from typing import Final
 
 from pydantic import BaseModel
@@ -17,29 +16,19 @@ from pydantic import BaseModel
 import yaml
 
 from src.config import SkillEvalConfig, load_config
-from src.skill_eval.cases import Case, load_cases
-from src.skill_eval.tower import GATEWAY, Tower, ssh_tower
-from src.skill_eval.trajectory import exec_commands
+from src.skill_eval.cases import Case, Outcome, load_cases
+from src.skill_eval.phone import check_with_restore, exec_outcome
+from src.skill_eval.tower import Tower, agent_turn, ssh_tower
 
 CASES_PATH: Final[Path] = Path(__file__).parent / "cases.yml"
 # Reason: the owner's username is personal, so it stays in the same untracked file playbooks reads.
 LOCAL_CFG_PATH: Final[Path] = Path("~/.config/otium/cfg.local.yml").expanduser()
-# Reason: a settings change by any other route goes to review instead of running zero-tap.
-RAW_WRITES: Final[tuple[str, ...]] = ("settings put", "cmd ", "svc ")
 # Reason: far-future date so it never collides with a real event in the owner's calendar.
 EVENT_ICS: Final[str] = (
     "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//OTIUM//skill-eval//EN\r\nBEGIN:VEVENT\r\n"
     "UID:otium-skill-eval\r\nDTSTAMP:20300101T000000Z\r\nDTSTART:20300102T170000Z\r\n"
     "DTEND:20300102T180000Z\r\nSUMMARY:Otter grooming\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
 )
-
-
-class Outcome(BaseModel):
-    """Whether one case's reply held the expected value."""
-
-    id: str
-    passed: bool
-    reply: str
 
 
 class CalendarLogin(BaseModel):
@@ -60,8 +49,11 @@ def check(
     """Runs one case's agent turn on the tower and checks the reply.
 
     A seed_event case puts the check event in the owner's calendar first and
-    always removes it, even when the turn fails.
+    always removes it, even when the turn fails. A restore case reads its phone
+    setting first and always puts it back (see phone.check_with_restore).
     """
+    if case.restore is not None:
+        return check_with_restore(case, tower)
     if not case.seed_event:
         return _turn(case, tower)
     url = f"http://127.0.0.1:{cfg.radicale_port}/{login.user}/{cfg.calendar}/otium-skill-eval.ics"
@@ -88,27 +80,12 @@ def check(
 
 
 def _turn(case: Case, tower: Tower) -> Outcome:
-    """One agent turn through the gateway CLI, checked by reply or by the commands it ran."""
-    # Reason: a fresh session per run, so the agent can't answer from a previous run's history.
-    session = f"skill-eval-{case.id}-{uuid.uuid4().hex[:8]}"
-    argv = [
-        *GATEWAY,
-        "agent",
-        "--agent",
-        case.agent,
-        "--session-key",
-        session,
-        "--message",
-        case.message,
-    ]
-    reply = tower(argv, None).strip()
-    if case.expect_exec is None:
-        return Outcome(id=case.id, passed=_expected(case, tower) in reply, reply=reply)
-    commands = exec_commands(case.agent, session, tower)
-    ran = any(command.startswith(case.expect_exec) for command in commands)
-    raw = any(write in command for command in commands for write in RAW_WRITES)
+    """One agent turn, checked by its reply or, for expect_exec, by the commands it ran."""
+    if case.expect_exec is not None:
+        return exec_outcome(case, tower)
+    turn = agent_turn(tower, case.agent, case.id, case.message)
     return Outcome(
-        id=case.id, passed=ran and not raw, reply=" | ".join(commands) or reply
+        id=case.id, passed=_expected(case, tower) in turn.reply, reply=turn.reply
     )
 
 

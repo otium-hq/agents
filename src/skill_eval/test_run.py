@@ -4,7 +4,8 @@ from typing import Optional
 
 from src.skill_eval.cases import Case
 from src.config import SkillEvalConfig
-from src.skill_eval.run import CalendarLogin, Outcome, check
+from src.skill_eval.cases import Outcome
+from src.skill_eval.run import CalendarLogin, check
 from src.skill_eval.tower import Tower
 
 CFG = SkillEvalConfig(
@@ -103,18 +104,20 @@ def test_expected_version_comes_from_the_running_container_tag() -> None:
     assert actual == expected
 
 
-def _exec_event(command: str) -> str:
-    """One runtime exec tool call, shaped like a real trajectory events.jsonl line."""
-    return json.dumps(
-        {
-            "source": "runtime",
-            "type": "tool.call",
-            "data": {
-                "toolCallId": "t:exec:1",
-                "name": "exec",
-                "args": {"command": command, "node": "phone sudo"},
-            },
-        }
+def _exec_event(command: str, exit_code: int = 0, output: str = "") -> str:
+    """One shell command's runtime call and result, shaped like real events.jsonl lines."""
+    data = {"toolCallId": f"t:{command}:exec:1", "name": "exec"}
+    call = {**data, "args": {"command": command, "node": "phone sudo"}}
+    result = {
+        **data,
+        "result": {
+            "content": [{"type": "text", "text": output}],
+            "details": {"exitCode": exit_code},
+        },
+    }
+    return "\n".join(
+        json.dumps({"source": "runtime", "type": kind, "data": body})
+        for kind, body in (("tool.call", call), ("tool.result", result))
     )
 
 

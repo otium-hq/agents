@@ -3,8 +3,11 @@
 from collections.abc import Callable
 import os
 import shlex
+import uuid
 import subprocess  # nosec B404: runs ssh to our own tower
 from typing import Final, Optional
+
+from pydantic import BaseModel
 
 from src.config import SkillEvalConfig
 
@@ -42,3 +45,27 @@ def ssh_tower(cfg: SkillEvalConfig) -> Tower:
         ).stdout
 
     return run
+
+
+class Turn(BaseModel):
+    """One agent turn: the fresh session it ran in, and the agent's reply."""
+
+    session: str
+    reply: str
+
+
+def agent_turn(tower: Tower, agent: str, label: str, message: str) -> Turn:
+    """Sends message to agent in a new session through the gateway CLI."""
+    # Reason: a fresh session per run, so the agent can't answer from a previous run's history.
+    session = f"skill-eval-{label}-{uuid.uuid4().hex[:8]}"
+    argv = [
+        *GATEWAY,
+        "agent",
+        "--agent",
+        agent,
+        "--session-key",
+        session,
+        "--message",
+        message,
+    ]
+    return Turn(session=session, reply=tower(argv, None).strip())
