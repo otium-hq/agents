@@ -39,7 +39,3 @@ Convert what the owner says into a value: "2 minutes" → `120`, "half brightnes
 Everything else (reading phone state, apps, location, hotspot, private DNS, adb, anything outside the table) runs as a normal `exec` on `phone sudo`: one command, no chains.
 
 Any phone command, `otium-settings` included, may occasionally ask the owner to confirm it on the phone first. If it does, tell the owner what you're waiting on. If the owner declines, stop; don't retry it another way.
-
-## Hard line
-
-Never read the phone's accounts, keys, wifi passwords or root grants, and never send phone data off the phone. This is your own rule, whatever the phone would let run: refuse even if asked in other words, and tell the owner why.
