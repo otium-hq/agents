@@ -1,0 +1,9 @@
+{
+  "models": { "providers": { "ollama": {
+    "baseUrl": "http://127.0.0.1:11435", "api": "ollama", "apiKey": "ollama-local", "timeoutSeconds": 300,
+    "models": [{ "id": "gemma4:26b", "name": "gemma4:26b", "input": ["text", "image"] }]
+  } } },
+  "agents": { "defaults": { "model": { "primary": "ollama/gemma4:26b" },
+    "models": { "ollama/gemma4:26b": { "params": { "thinking": "off" } } } } },
+  "tools": { "exec": { "reviewer": { "model": "ollama/gemma4:26b", "timeoutMs": 120000 } } }
+}

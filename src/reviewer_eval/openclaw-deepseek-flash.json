@@ -1,0 +1,43 @@
+{
+ "models": {
+  "providers": {
+   "deepseek-api": {
+    "baseUrl": "https://api.deepseek.com",
+    "api": "openai-completions",
+    "apiKey": "${DEEPSEEK_API_KEY}",
+    "timeoutSeconds": 300,
+    "models": [
+     {
+      "id": "deepseek-flash",
+      "name": "deepseek-flash",
+      "input": [
+       "text"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "agents": {
+  "defaults": {
+   "model": {
+    "primary": "deepseek-api/deepseek-flash"
+   },
+   "models": {
+    "deepseek-api/deepseek-flash": {
+     "params": {
+      "thinking": "off"
+     }
+    }
+   }
+  }
+ },
+ "tools": {
+  "exec": {
+   "reviewer": {
+    "model": "deepseek-api/deepseek-flash",
+    "timeoutMs": 120000
+   }
+  }
+ }
+}

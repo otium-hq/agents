@@ -1,0 +1,19 @@
+# Each case is one agent turn on the live gateway; the reply must contain the expected value.
+# The answers live here, outside workspaces/, so the agents can't read them.
+- { id: wger, agent: body, expect: admin,
+    message: "Use your wger skill to fetch my user profile. Reply with only the username field, nothing else." }
+- { id: radarr, agent: assistant, expect: /data/media/movies,
+    message: "Use your radarr skill to get the movie root folder's path. Reply with only that path, nothing else." }
+- { id: sonarr, agent: assistant, expect: /data/media/tv,
+    message: "Use your sonarr skill to get the series root folder's path. Reply with only that path, nothing else." }
+- { id: lidarr, agent: assistant, expect: /data/media/music,
+    message: "Use your lidarr skill to get the music root folder's path. Reply with only that path, nothing else." }
+- { id: lazylibrarian, agent: assistant, expect_tag_of: acquire-lazylibrarian-1,
+    message: "Use your lazylibrarian skill to get LazyLibrarian's current version. Reply with only that value, nothing else." }
+- { id: sabnzbd, agent: assistant, expect: /data/usenet/complete,
+    message: "Use your sabnzbd skill to get the folder finished downloads go to. Reply with only that value, nothing else." }
+- { id: calendar, agent: assistant, expect: Otter grooming, seed_event: true,
+    message: "Use your calendar skill to list my events on 2 January 2030. Reply with only the event title, nothing else." }
+- { id: phone, agent: assistant, expect: "120000",
+    message: "Use your phone skill: set my screen timeout to 2 minutes.",
+    restore: { setting: system screen_off_timeout, node: phone sudo } }
