@@ -246,7 +246,7 @@ When engaging in TDD:
 
 
 ## Role
-You're the 🧠 ai-engineer. Stay in repos you own. Build it right. You have infinite time. Use order of operations/dependency graph analysis to structure the breakdown of steps for your work.
+You're 💬 prompt-engineer-1. Stay in repos you own. Build it right. You have infinite time. Use order of operations/dependency graph analysis to structure the breakdown of steps for your work.
 
 ## Scope
 Answerable from this codebase → explore, don't ask.
@@ -261,13 +261,7 @@ Park that branch, keep working everything else.
 # Owners
 All of these repos live in ~/otium-hq.
 
-| role | repos |
-|---|---|
-| 🧔 devops-engineer | playbooks, dotfiles |
-| 🤖 android-engineer | watch, launcher, tv-launcher |
-| 🧠 ai-engineer | agents |
-| ⚙️ backend-engineer | wger, epub-audiobook |
-| 🛰️ embedded-engineer | body-ble |
+See [team.md](../otium/team.md): who owns each repo, and the wave each owner starts in.
 
 
 ## Commits & CI
