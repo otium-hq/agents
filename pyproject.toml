@@ -33,8 +33,7 @@ audit-packages = "pip-audit"
 security = ["audit-src", "audit-packages"]
 checks = ["depcheck", "format", "lint", "typecheck", "security"]
 unit = "pytest -vv src/*"
-integration = "pytest -vv tests/*"
 cover = "pytest -vv --cov"
 
 [tool.coverage.run]
-omit = ["*/test_*.py", "tests/*"]
+omit = ["*/test_*.py"]

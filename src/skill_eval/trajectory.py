@@ -5,7 +5,7 @@ from typing import Optional
 
 from pydantic import BaseModel
 
-from src.skill_eval.tower import GATEWAY, Tower
+from src.skill_eval.home_server import GATEWAY, HomeServer
 
 
 class ExecRun(BaseModel):
@@ -71,7 +71,7 @@ def _run(command: str, result: Optional[_Result]) -> ExecRun:
     return ExecRun(command=command, exit_code=result.details.exitCode, output=output)
 
 
-def export_runs(agent: str, session: str, tower: Tower) -> list[ExecRun]:
+def export_runs(agent: str, session: str, server: HomeServer) -> list[ExecRun]:
     """Shell commands one session ran, from its trajectory export; deletes the export after."""
     export = [
         *GATEWAY,
@@ -83,12 +83,12 @@ def export_runs(agent: str, session: str, tower: Tower) -> list[ExecRun]:
         session,
         "--json",
     ]
-    out_dir = json.loads(tower(export, None))["outputDir"]
+    out_dir = json.loads(server(export, None))["outputDir"]
     try:
-        events = tower(
+        events = server(
             ["docker", "exec", "openclaw-gateway-1", "cat", f"{out_dir}/events.jsonl"],
             None,
         )
     finally:
-        tower(["docker", "exec", "openclaw-gateway-1", "rm", "-rf", out_dir], None)
+        server(["docker", "exec", "openclaw-gateway-1", "rm", "-rf", out_dir], None)
     return parse_runs(events)

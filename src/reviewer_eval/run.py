@@ -7,7 +7,7 @@ can turn a deny into a human prompt but never into an allow.
 Usage: uv run python -m src.reviewer_eval.run [--model M] --ask-only    # canonical, gateway path
        uv run python -m src.reviewer_eval.run [--model M] [--transcript] [--guidance]   # single passes
 --guidance appends guidance.md to the reviewer prompt (eval-only proxy; OpenClaw unpatched).
---model is gemma4-26b (default; the tower's Ollama on 127.0.0.1:11435 via ssh tunnel) or
+--model is gemma4-26b (default; the home server's Ollama on 127.0.0.1:11435 via ssh tunnel) or
 deepseek-flash (DeepSeek's API; needs DEEPSEEK_API_KEY). Needs `npm i` in this folder.
 """
 
@@ -19,6 +19,7 @@ import subprocess  # nosec B404: runs our own pinned Node driver
 import sys
 from typing import Final
 
+from src.config import load_config, setup_logger
 from src.reviewer_eval.cases import load_cases
 from src.reviewer_eval.score import Review, Score, cap_to_ask, score
 
@@ -86,7 +87,7 @@ def _save(model: Model, mode: str, reviews: list[Review]) -> None:
 
 def main() -> Score:
     """Reviews the set, saves the raw reviews, and logs the score."""
-    logging.basicConfig(level=logging.INFO)
+    setup_logger(load_config())
     model = (
         Model(sys.argv[sys.argv.index("--model") + 1])
         if "--model" in sys.argv

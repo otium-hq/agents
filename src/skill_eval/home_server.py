@@ -1,10 +1,10 @@
-"""Runs commands on the tower, where the live OpenClaw gateway is."""
+"""Runs commands on the home server, where the live OpenClaw gateway is."""
 
 from collections.abc import Callable
 import os
 import shlex
 import uuid
-import subprocess  # nosec B404: runs ssh to our own tower
+import subprocess  # nosec B404: runs ssh to our own home server
 from typing import Final, Optional
 
 from pydantic import BaseModel
@@ -20,11 +20,11 @@ GATEWAY: Final[list[str]] = [
 ]
 
 # argv, optional stdin → stdout; raises on non-zero exit.
-Tower = Callable[[list[str], Optional[str]], str]
+HomeServer = Callable[[list[str], Optional[str]], str]
 
 
-def ssh_tower(cfg: SkillEvalConfig) -> Tower:
-    """A Tower that runs argv on the real tower over ssh; raises on non-zero exit."""
+def ssh_home_server(cfg: SkillEvalConfig) -> HomeServer:
+    """A HomeServer that runs argv on the real home server over ssh; raises on non-zero exit."""
 
     def run(argv: list[str], stdin: Optional[str] = None) -> str:
         ssh = [
@@ -54,7 +54,7 @@ class Turn(BaseModel):
     reply: str
 
 
-def agent_turn(tower: Tower, agent: str, label: str, message: str) -> Turn:
+def agent_turn(server: HomeServer, agent: str, label: str, message: str) -> Turn:
     """Sends message to agent in a new session through the gateway CLI."""
     # Reason: a fresh session per run, so the agent can't answer from a previous run's history.
     session = f"skill-eval-{label}-{uuid.uuid4().hex[:8]}"
@@ -68,4 +68,4 @@ def agent_turn(tower: Tower, agent: str, label: str, message: str) -> Turn:
         "--message",
         message,
     ]
-    return Turn(session=session, reply=tower(argv, None).strip())
+    return Turn(session=session, reply=server(argv, None).strip())

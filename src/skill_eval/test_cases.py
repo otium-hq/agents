@@ -4,7 +4,7 @@ from src.skill_eval.cases import load_cases
 
 
 def test_shipped_cases_load() -> None:
-    """cases.yml validates and holds every migrated playbook check."""
+    """cases.yml validates and holds every case."""
     # arrange
     path = Path(__file__).parent / "cases.yml"
     expected = [

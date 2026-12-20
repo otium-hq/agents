@@ -104,7 +104,6 @@ def setup_logger(config: Config) -> None:
         >>> logging.info("Test message")  # Outputs with colors and Zulu time
 
     """
-    # adds color
     for ind, lvl in enumerate(
         [logging.ERROR, logging.INFO, logging.WARNING, logging.DEBUG],
     ):
@@ -113,7 +112,6 @@ def setup_logger(config: Config) -> None:
             f"\033[0;3{ind + 1}m%s\033[1;0m" % logging.getLevelName(lvl),
         )
 
-    # inits logger
     logging.basicConfig(
         level=config.log_level.value,
         handlers=[logging.StreamHandler()],

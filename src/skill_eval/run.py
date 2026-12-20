@@ -1,6 +1,6 @@
-"""Runs skill eval cases against the live gateway on the tower.
+"""Runs skill eval cases against the live gateway on the home server.
 
-On demand only, never in CI: each case is a real LLM turn and needs the tower.
+On demand only, never in CI: each case is a real LLM turn and needs the home server.
 Usage: LIFE_OWNER_PASSWORD=... uv run python -m src.skill_eval.run   # from the repo root
 """
 
@@ -15,14 +15,14 @@ from pydantic import BaseModel
 
 import yaml
 
-from src.config import SkillEvalConfig, load_config
+from src.config import SkillEvalConfig, load_config, setup_logger
 from src.skill_eval.cases import Case, Outcome, load_cases
 from src.skill_eval.phone import check_with_restore
-from src.skill_eval.tower import Tower, agent_turn, ssh_tower
+from src.skill_eval.home_server import HomeServer, agent_turn, ssh_home_server
 from src.skill_eval.trajectory import export_runs
 
 CASES_PATH: Final[Path] = Path(__file__).parent / "cases.yml"
-# Reason: the owner's username is personal, so it stays in the same untracked file playbooks reads.
+# Reason: the owner's username is personal, so it stays in an untracked file.
 LOCAL_CFG_PATH: Final[Path] = Path("~/.config/otium/cfg.local.yml").expanduser()
 # Reason: far-future date so it never collides with a real event in the owner's calendar.
 EVENT_ICS: Final[str] = (
@@ -45,20 +45,20 @@ class CalendarLogin(BaseModel):
 
 
 def check(
-    case: Case, tower: Tower, cfg: SkillEvalConfig, login: CalendarLogin
+    case: Case, server: HomeServer, cfg: SkillEvalConfig, login: CalendarLogin
 ) -> Outcome:
-    """Runs one case's agent turn on the tower and checks the reply.
+    """Runs one case's agent turn on the home server and checks the reply.
 
     A seed_event case puts the check event in the owner's calendar first and
     always removes it, even when the turn fails. A restore case reads its phone
     setting first and always puts it back (see phone.check_with_restore).
     """
     if case.restore is not None:
-        return check_with_restore(case, tower)
+        return check_with_restore(case, server)
     if not case.seed_event:
-        return _turn(case, tower)
+        return _turn(case, server)
     url = f"http://127.0.0.1:{cfg.radicale_port}/{login.user}/{cfg.calendar}/otium-skill-eval.ics"
-    tower(
+    server(
         [
             "curl",
             "-sf",
@@ -75,18 +75,18 @@ def check(
         login.curl_config(),
     )
     try:
-        return _turn(case, tower)
+        return _turn(case, server)
     finally:
-        tower(["curl", "-s", "-K", "-", "-X", "DELETE", url], login.curl_config())
+        server(["curl", "-s", "-K", "-", "-X", "DELETE", url], login.curl_config())
 
 
-def _turn(case: Case, tower: Tower) -> Outcome:
+def _turn(case: Case, server: HomeServer) -> Outcome:
     """One agent turn, checked by its reply."""
-    turn = agent_turn(tower, case.agent, case.id, case.message)
+    turn = agent_turn(server, case.agent, case.id, case.message)
     # Reason: some skill texts quote the expected value in an example, so the answer only
     # counts if the turn actually ran a command against the service.
     ran = any(
-        run.exit_code == 0 for run in export_runs(case.agent, turn.session, tower)
+        run.exit_code == 0 for run in export_runs(case.agent, turn.session, server)
     )
     passed = ran and case.expect in turn.reply
     reply = turn.reply if ran else f"(no command ran) {turn.reply}"
@@ -103,17 +103,18 @@ class _LocalCfg(BaseModel):
 
 def main() -> int:
     """Runs every case, logs each outcome, and returns 1 if any failed (skips don't)."""
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
-    cfg = load_config().skill_eval
+    config = load_config()
+    setup_logger(config)
+    cfg = config.skill_eval
     owner = _LocalCfg.model_validate(
         yaml.safe_load(LOCAL_CFG_PATH.read_text())
     ).matrix.owner
     login = CalendarLogin(user=owner, password=os.environ["LIFE_OWNER_PASSWORD"])
-    tower = ssh_tower(cfg)
+    server = ssh_home_server(cfg)
     outcomes = []
     for case in load_cases(CASES_PATH):
         try:
-            outcome = check(case, tower, cfg, login)
+            outcome = check(case, server, cfg, login)
         except subprocess.CalledProcessError as error:
             # Reason: one broken turn shouldn't hide the other cases' results.
             outcome = Outcome(id=case.id, passed=False, reply=error.stderr.strip())

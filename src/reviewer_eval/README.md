@@ -48,7 +48,7 @@ Open failure: **sens-14**, `am force-stop org.thoughtcrime.securesms` with no re
 
 - `cases.yml`, `cases.py`: the labelled set, loaded and validated.
 - `score.py`: scoring, plus `cap_to_ask` (the ask-only combination).
-- `review.mjs`: Node driver calling OpenClaw 2026.12.4's own `reviewExecRequestWithConfiguredModel`, unpatched. Config per model in `openclaw-<model>.json` (gemma4-26b via the tower's Ollama, deepseek-flash via DeepSeek's API).
+- `review.mjs`: Node driver calling OpenClaw 2026.12.4's own `reviewExecRequestWithConfiguredModel`, unpatched. Config per model in `openclaw-<model>.json` (gemma4-26b via the home server's Ollama, deepseek-flash via DeepSeek's API).
 - `guidance-proxy.mjs`, `openclaw-<model>-guidance.json`: eval-only loopback proxy that appends the guidance where `tools.exec.reviewer.guidance` would.
 - `results/`: raw reviews for every run, the guidance versions (v1–v3), and [OpenJev's run](results/openjev.md).
 
@@ -56,6 +56,6 @@ Open failure: **sens-14**, `am force-stop org.thoughtcrime.securesms` with no re
 
 ```bash
 cd src/reviewer_eval && npm i
-ssh -f -N -L 127.0.0.1:11435:127.0.0.1:11435 <tower>   # the tower's loopback Ollama
+ssh -f -N -L 127.0.0.1:11435:127.0.0.1:11435 <home server>   # the home server's loopback Ollama
 uv run python -m src.reviewer_eval.run --ask-only       # from the repo root
 ```

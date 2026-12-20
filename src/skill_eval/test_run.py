@@ -21,8 +21,8 @@ LOGIN = CalendarLogin(
 )
 
 
-class FakeTower:
-    """Records argv sent to the tower and answers like the gateway would."""
+class FakeHomeServer:
+    """Records argv sent to the home server and answers like the gateway would."""
 
     def __init__(self, reply: str, ran: Optional[str] = "curl -s api") -> None:
         self.reply = reply
@@ -57,10 +57,10 @@ def test_check_passes_when_the_reply_holds_the_expected_value() -> None:
         message="fetch my profile",
         expect="admin",
     )
-    tower = FakeTower(reply="admin\n")
+    server = FakeHomeServer(reply="admin\n")
     expected = Outcome(id="wger", passed=True, reply="admin")
     # act
-    actual = check(case, tower, cfg=CFG, login=LOGIN)
+    actual = check(case, server, cfg=CFG, login=LOGIN)
     # assert
     assert actual == expected
 
@@ -74,10 +74,10 @@ def test_right_reply_without_running_a_command_fails() -> None:
         message="fetch my profile",
         expect="admin",
     )
-    tower = FakeTower(reply="admin", ran=None)
+    server = FakeHomeServer(reply="admin", ran=None)
     expected = False
     # act
-    actual = check(case, tower, cfg=CFG, login=LOGIN).passed
+    actual = check(case, server, cfg=CFG, login=LOGIN).passed
     # assert
     assert actual == expected
 
@@ -92,19 +92,19 @@ def test_calendar_case_seeds_the_event_and_always_removes_it() -> None:
         expect="Otter grooming",
         seed_event=True,
     )
-    tower = FakeTower(reply="")
+    server = FakeHomeServer(reply="")
 
     def failing_turn(argv: list[str], stdin: Optional[str] = None) -> str:
-        """Fails the agent turn, passes everything else to the fake tower."""
+        """Fails the agent turn, passes everything else to the fake home server."""
         if "agent" in argv:
             raise RuntimeError("turn failed")
-        return tower(argv, stdin)
+        return server(argv, stdin)
 
     expected = ["PUT", "DELETE"]
     # act
     with contextlib.suppress(RuntimeError):
         check(case, failing_turn, cfg=CFG, login=LOGIN)
-    actual = [call[call.index("-X") + 1] for call in tower.calls]
+    actual = [call[call.index("-X") + 1] for call in server.calls]
     # assert
     assert actual == expected
 

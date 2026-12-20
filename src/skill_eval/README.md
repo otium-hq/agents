@@ -1,8 +1,8 @@
 # Skill evals
 
-Each case asks one agent, through the live gateway on the tower, a question it can only answer by using one of its skills, then checks the reply. These are LLM turns against real services, so they run **on demand only**, never in CI or on deploy. Playbooks checks only the deploy facts: the skills are shipped and the services are reachable.
+Each case asks one agent, through the live gateway on the home server, a question it can only answer by using one of its skills, then checks the reply. These are LLM turns against real services, so they run **on demand only**, never in CI or on deploy. The home server's own checks cover the deploy facts: the skills are shipped and the services are reachable.
 
-The cases live in [`cases.yml`](cases.yml), outside `workspaces/`. Playbooks copies the skill folders to the gateway, and the agents must not be able to read the expected answers.
+The cases live in [`cases.yml`](cases.yml), outside `workspaces/`. Only the skill folders reach the gateway, and the agents must not be able to read the expected answers.
 
 | case | agent | proves |
 |---|---|---|
@@ -21,11 +21,11 @@ A phone case adds `restore` ([`phone.py`](phone.py)). It checks only that Mercur
 
 Phone commands run under OpenClaw's defaults, with no review.
 
-While `phone sudo` isn't connected to the gateway, the case logs SKIP without a single turn, and a skip doesn't fail the run. It runs for real the first time the phone is paired.
+While `phone sudo` isn't connected to the gateway, the case logs SKIP without a single turn, and a skip doesn't fail the run.
 
 ## Run
 
-Needs ssh to the tower (`skill_eval` in [`cfg.yml`](../../cfg.yml)), `LIFE_OWNER_PASSWORD` in the environment, and the owner's username in `~/.config/otium/cfg.local.yml`, the same file playbooks reads.
+Needs ssh to the home server (`skill_eval` in [`cfg.yml`](../../cfg.yml)), `LIFE_OWNER_PASSWORD` in the environment, and the owner's username in `~/.config/otium/cfg.local.yml`.
 
 ```bash
 uv run python -m src.skill_eval.run    # from the repo root; ~2 min, exits 1 if any case fails
