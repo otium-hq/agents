@@ -93,12 +93,12 @@ def _turn(case: Case, server: HomeServer) -> Outcome:
     return Outcome(id=case.id, passed=passed, reply=reply)
 
 
-class _Matrix(BaseModel):
+class _Home(BaseModel):
     owner: str
 
 
 class _LocalCfg(BaseModel):
-    matrix: _Matrix
+    home: _Home
 
 
 def main() -> int:
@@ -108,7 +108,7 @@ def main() -> int:
     cfg = config.skill_eval
     owner = _LocalCfg.model_validate(
         yaml.safe_load(LOCAL_CFG_PATH.read_text())
-    ).matrix.owner
+    ).home.owner
     login = CalendarLogin(user=owner, password=os.environ["LIFE_OWNER_PASSWORD"])
     server = ssh_home_server(cfg)
     outcomes = []
