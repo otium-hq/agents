@@ -13,7 +13,7 @@ metadata:
 
 # Concerts
 
-Lidarr has no concert/tour API (its metadata is MusicBrainz releases only). Concert dates come from Ticketmaster's public search page; the script below parses the embedded event state and filters by distance from the owner's location (Chicago: 41.9, -87.6, 50-mile radius so suburban venues count).
+Concert dates come from Ticketmaster's public search page; the script below parses the embedded event state and filters by distance from the owner's location (Chicago: 41.9, -87.6, 50-mile radius so suburban venues count).
 
 ```bash
 python3 - 41.9 -87.6 50 "ARTIST NAME" <<'PY'
@@ -40,5 +40,5 @@ print(json.dumps(sorted(out, key=lambda e: e["start"] or ""), indent=2))
 PY
 ```
 
-Run the lookup from the laptop node (`exec` with `host:"node", node:"laptop"`): Ticketmaster returns HTTP 403 to the gateway host. Filter out tribute bands unless the owner asked for them, and only book events in the future. For each real show, add one event to the owner's Personal calendar with the `calendar` skill: SUMMARY `<artist> — <venue>`, LOCATION `<venue>, <city>, <state>`, DESCRIPTION with the Ticketmaster URL, DTSTART from `start` (convert to UTC as-is), DTEND +3h. Do not re-book a concert already in the calendar (compare SUMMARY/LOCATION). If the artist is not in Lidarr yet and the owner asked to add them: add via the `lidarr` skill with monitor none, monitor the latest album, then POST `AlbumSearch`.
+Run the lookup from the laptop node (`exec` with `host:"node", node:"laptop"`): Ticketmaster returns HTTP 403 to the gateway host. Filter out tribute bands unless the owner asked for them, and only book events in the future. For each real show, add one event to the owner's Personal calendar with the `calendar` skill: SUMMARY `<artist> — <venue>`, LOCATION `<venue>, <city>, <state>`, DESCRIPTION with the Ticketmaster URL, DTSTART from `start` (convert to UTC as-is), DTEND +3h. Do not re-book a concert already in the calendar (compare SUMMARY/LOCATION).
 

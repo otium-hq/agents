@@ -1,10 +1,10 @@
 """Skill eval cases: one agent turn each, checked against the live gateway."""
 
-from typing import Optional, Self
+from typing import Optional
 
 from pathlib import Path
 
-from pydantic import BaseModel, TypeAdapter, model_validator
+from pydantic import BaseModel, TypeAdapter
 import yaml
 
 
@@ -31,25 +31,16 @@ class Outcome(BaseModel):
 class Case(BaseModel):
     """One question an agent must answer by using its skill.
 
-    The reply must contain expect, or, with expect_tag_of, the version part of
-    that container's running image tag (so image bumps don't break the case).
-    With restore, expect is the phone setting's value after the turn instead.
+    The reply must contain expect. With restore, expect is the phone setting's
+    value after the turn instead.
     """
 
     id: str
     agent: str
     message: str
-    expect: Optional[str] = None
-    expect_tag_of: Optional[str] = None
+    expect: str
     restore: Optional[Restore] = None
     seed_event: bool = False
-
-    @model_validator(mode="after")
-    def _one_expectation(self) -> Self:
-        set_ = [x for x in (self.expect, self.expect_tag_of) if x is not None]
-        if len(set_) != 1:
-            raise ValueError(f"{self.id}: set exactly one of expect, expect_tag_of")
-        return self
 
 
 def load_cases(path: Path) -> list[Case]:

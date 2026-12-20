@@ -88,22 +88,9 @@ def _turn(case: Case, tower: Tower) -> Outcome:
     ran = any(
         run.exit_code == 0 for run in export_runs(case.agent, turn.session, tower)
     )
-    passed = ran and _expected(case, tower) in turn.reply
+    passed = ran and case.expect in turn.reply
     reply = turn.reply if ran else f"(no command ran) {turn.reply}"
     return Outcome(id=case.id, passed=passed, reply=reply)
-
-
-def _expected(case: Case, tower: Tower) -> str:
-    """The literal expect, or the version in a running container's image tag."""
-    if case.expect is not None:
-        return case.expect
-    image = tower(
-        ["docker", "inspect", "--format", "{{.Config.Image}}", str(case.expect_tag_of)],
-        None,
-    )
-    # Reason: images are repo:9427867b-ls415@sha256:...; the app reports only 9427867b.
-    tag = image.strip().split("@")[0].rsplit(":", 1)[1]
-    return tag.split("-")[0]
 
 
 class _Matrix(BaseModel):

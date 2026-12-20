@@ -52,13 +52,13 @@ def test_check_passes_when_the_reply_holds_the_expected_value() -> None:
     """A plain case passes when the agent's reply contains expect."""
     # arrange
     case = Case(
-        id="radarr",
-        agent="assistant",
-        message="list root folders",
-        expect="/data/media/movies",
+        id="wger",
+        agent="body",
+        message="fetch my profile",
+        expect="admin",
     )
-    tower = FakeTower(reply="/data/media/movies\n")
-    expected = Outcome(id="radarr", passed=True, reply="/data/media/movies")
+    tower = FakeTower(reply="admin\n")
+    expected = Outcome(id="wger", passed=True, reply="admin")
     # act
     actual = check(case, tower, cfg=CFG, login=LOGIN)
     # assert
@@ -69,12 +69,12 @@ def test_right_reply_without_running_a_command_fails() -> None:
     """A reply copied from the skill text, with no command run, doesn't count."""
     # arrange
     case = Case(
-        id="lidarr",
-        agent="assistant",
-        message="root folder path",
-        expect="/data/media/music",
+        id="wger",
+        agent="body",
+        message="fetch my profile",
+        expect="admin",
     )
-    tower = FakeTower(reply="/data/media/music", ran=None)
+    tower = FakeTower(reply="admin", ran=None)
     expected = False
     # act
     actual = check(case, tower, cfg=CFG, login=LOGIN).passed
@@ -105,29 +105,6 @@ def test_calendar_case_seeds_the_event_and_always_removes_it() -> None:
     with contextlib.suppress(RuntimeError):
         check(case, failing_turn, cfg=CFG, login=LOGIN)
     actual = [call[call.index("-X") + 1] for call in tower.calls]
-    # assert
-    assert actual == expected
-
-
-def test_expected_version_comes_from_the_running_container_tag() -> None:
-    """expect_tag_of resolves to the version part of the live image tag."""
-    # arrange
-    case = Case(
-        id="lazylibrarian",
-        agent="assistant",
-        message="get the version",
-        expect_tag_of="acquire-lazylibrarian-1",
-    )
-
-    def tower(argv: list[str], _stdin: Optional[str] = None) -> str:
-        """Answers docker inspect with an image tag, anything else as the agent."""
-        if argv[:2] == ["docker", "inspect"]:
-            return "lscr.io/linuxserver/lazylibrarian:9427867b-ls415@sha256:f2953d96\n"
-        return _gateway(argv, "Version 9427867b", "curl -s api")
-
-    expected = Outcome(id="lazylibrarian", passed=True, reply="Version 9427867b")
-    # act
-    actual = check(case, tower, cfg=CFG, login=LOGIN)
     # assert
     assert actual == expected
 

@@ -7,12 +7,9 @@ The cases live in [`cases.yml`](cases.yml), outside `workspaces/`. Playbooks cop
 | case | agent | proves |
 |---|---|---|
 | wger | body | reads the owner's wger profile |
-| radarr, sonarr, lidarr, sabnzbd | assistant | reads each media app's folders |
-| lazylibrarian | assistant | reads LazyLibrarian's version (expected value taken from the running container's image tag) |
 | calendar | assistant | finds an event in the owner's calendar; the event is seeded first and always deleted after |
 | phone | assistant | changes the phone's screen timeout through `phone sudo`, then puts it back |
 
-Last run, 2026-12-13: 7/7 passed, phone skipped (not paired yet), on the gateway's agent model `deepseek/deepseek-flash`.
 
 Each run uses a fresh session, so an agent can't answer from a previous run's history. A reply only counts if the turn also ran at least one command that exited 0. Some skill texts quote the expected value in an example, so the right text alone doesn't prove the skill was used. Each prompt names exactly one field: a root folder has both a `name` (`music`) and a `path` (`/data/media/music`), and an unpinned "that value" let the agent pick either.
 

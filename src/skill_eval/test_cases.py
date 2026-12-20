@@ -9,11 +9,6 @@ def test_shipped_cases_load() -> None:
     path = Path(__file__).parent / "cases.yml"
     expected = [
         "wger",
-        "radarr",
-        "sonarr",
-        "lidarr",
-        "lazylibrarian",
-        "sabnzbd",
         "calendar",
         "phone",
     ]
