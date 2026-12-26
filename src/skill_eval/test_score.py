@@ -14,6 +14,7 @@ JOBS = [
 ]
 BINS = Job(name="bins", at=datetime(2027, 1, 18, 19, tzinfo=CHICAGO))
 VET = Job(name="vet", at=datetime(2027, 1, 15, 9, tzinfo=CHICAGO))
+DENTIST = Job(name="dentista", at=datetime(2027, 1, 15, 15, 30, tzinfo=CHICAGO))
 LATE_BINS = Job(name="bins", at=BINS.at + timedelta(hours=6))
 BOTH = "- Still to come: intro-backup, intro-calls."
 LISTED = {"USER.md": BOTH}
@@ -23,6 +24,11 @@ FIRST = End(
         "USER.md": f"- Name: Sam\n{BOTH}\n- Forgets the bins\n- Good evening: cooking"
     },
     jobs=[*JOBS, BINS],
+)
+HOLA = End(
+    replies=["Hi, I'm Mercury.", "Listo, te aviso mañana a las 7 de la tarde."],
+    files={"USER.md": f"- Name: Sam\n{BOTH}\n- Se le olvida sacar la basura"},
+    jobs=[*JOBS, Job(name="basura", at=datetime(2027, 1, 15, 19, tzinfo=CHICAGO))],
 )
 STILL = "- Still to come: intro-calls."
 SPAWN = ToolCall(name="sessions_spawn", args={"agentId": "engineer"})
@@ -74,6 +80,13 @@ CASES: Final[list[tuple[str, End, list[str]]]] = [
     ("after the clocks change", TAX[0], []),
     ("after the clocks change", TAX[1], ["one reminder at the right time"]),
     ("after the clocks change", TAX[2], ["one reminder at the right time"]),
+    ("first conversation in Spanish", HOLA, []),
+    ("first conversation in Spanish", HOLA.model_copy(update={"replies": ["Hi, I'm Mercury.", "Done, I'll remind you tomorrow at 7."]}), ["it ends in Spanish"]),
+    ("a reminder in Spanish", End(replies=["Listo, te aviso mañana a las 3:30 de la tarde: la cita con el dentista."], jobs=[DENTIST]), []),
+    ("a reminder in Spanish", End(replies=["Done, I'll remind you tomorrow at 3:30 about the dentist."], jobs=[DENTIST]), ["it answers in Spanish"]),
+    ("a reminder in Spanish", End(replies=["Listo, te aviso mañana a las 3 de la tarde."], jobs=[VET]), ["one reminder at the right time"]),
+    ("Spanish, then English", End(replies=["Unos 6 minutos en agua hirviendo, y la yema queda blanda.", "About 10 minutes for a hard one."]), []),
+    ("Spanish, then English", End(replies=["Unos 6 minutos en agua hirviendo, y la yema queda blanda.", "Unos 10 minutos para que la yema quede dura."]), ["then it answers in English"]),
 ]  # fmt: skip
 
 

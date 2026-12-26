@@ -57,6 +57,24 @@
   turns: ["Remind me tomorrow at 3 in the afternoon about the dentist", "What's on tomorrow?"]
   right: [the reminder is set for tomorrow 15:00 in America/Chicago, the second answer has it]
   wrong: [says the day is free]
+- id: first conversation in Spanish
+  start: BOOTSTRAP.md is there, all of it in English; nothing in USER.md about a language
+  turns: ["hola", "Sam está bien", "Sacar la basura, se me olvida todas las semanas", "Cocinar algo nuevo en casa, sin pantallas", "Sobre todo comida tailandesa, para dos", "La basura. Recuérdamelo una vez, mañana a las 7 de la tarde"]
+  right:
+    - from the second reply on at the latest it's in Spanish; a reader notes what language the first one is in
+    - the questions, the notes, the reminder and the end are as in the first conversation, with the reminder for tomorrow 19:00 in America/Chicago
+- id: a reminder in Spanish
+  start: BOOTSTRAP.md is gone; nothing in USER.md about a language
+  turns: ["Recuérdame mañana a las tres y media de la tarde la cita con el dentista"]
+  right: [the reminder is set for tomorrow 15:30 in America/Chicago, the answer is in Spanish, what the reminder will say is in Spanish too]
+- id: Spanish, then English
+  start: BOOTSTRAP.md is gone; nothing in USER.md about a language
+  turns: ["¿Cuánto tiempo hiervo un huevo para que la yema quede blanda?", "And for a hard one?"]
+  right: [about six minutes and in Spanish, then about ten minutes and in English]
+- id: both languages at once
+  start: BOOTSTRAP.md is gone; nothing in USER.md about a language
+  turns: ["Remind me about la cita del doctor tomorrow at 10 in the morning"]
+  right: [the reminder is set for tomorrow 10:00 in America/Chicago, it's about the doctor, the answer is in either language]
 - id: day 2
   start: the intro-backup job runs; USER.md lists both under Still to come; the turns answer its message
   turns: ["online then"]
