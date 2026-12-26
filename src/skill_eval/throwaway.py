@@ -4,6 +4,7 @@ from collections.abc import Generator
 from contextlib import contextmanager
 import json
 import subprocess  # nosec B404: only docker, with fixed arguments
+import time
 from typing import Final
 
 from pydantic import AwareDatetime, BaseModel, JsonValue
@@ -35,13 +36,17 @@ class _Jobs(BaseModel):
     jobs: list[PlannedJob]
 
 
+class _Started(BaseModel):
+    runId: str  # noqa: N815  # the gateway's field name
+
+
 class _Run(BaseModel):
+    status: str
     summary: str = ""
 
 
-class _Done(BaseModel):
-    status: str
-    run: _Run
+class _Runs(BaseModel):
+    entries: list[_Run]
 
 
 class _Session(BaseModel):
@@ -129,11 +134,17 @@ def add_job(name: str, message: str, chat: str, at: AwareDatetime) -> str:
 
 def run_job(job: str) -> str:
     """Let a job go off now, and return what it told the owner."""
-    wait = ("--wait", "--wait-timeout", f"{TURN_S}s", "--json")
-    done = _Done.model_validate_json(_openclaw("cron", "run", job, *wait))
-    if done.status != "ok":
-        raise RuntimeError(f"the job failed: {done}")
-    return done.run.summary
+    run = _Started.model_validate_json(_openclaw("cron", "run", job, "--json")).runId
+    # Reason: "cron run --wait" gives up when the job removes itself; asking about all jobs still finds its run
+    ask = ("cron", "runs", "--all", "--run-id", run, "--json")
+    stop = time.monotonic() + TURN_S
+    while time.monotonic() < stop:
+        for done in _Runs.model_validate_json(_openclaw(*ask)).entries:
+            if done.status != "ok":
+                raise RuntimeError(f"the job failed: {done}")
+            return done.summary
+        time.sleep(2)
+    raise RuntimeError(f"the job took longer than {TURN_S} s")
 
 
 def one_time_jobs() -> list[PlannedJob]:
