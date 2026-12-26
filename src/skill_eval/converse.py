@@ -20,9 +20,10 @@ from pydantic import BaseModel, JsonValue, TypeAdapter
 import yaml
 
 from src.skill_eval import throwaway as home
-from src.skill_eval.ends import CHICAGO, INTRO, End, Job, ToolCall, on_day
+from src.skill_eval.ends import CHICAGO, End, Job, ToolCall, on_day
+from src.skill_eval.intro import HOUR, JOBS
 from src.skill_eval.score import failed
-from src.skill_eval.starts import STARTS, Start, job_message, user_file
+from src.skill_eval.starts import STARTS, Start, user_file
 from src.skill_eval.state import Setup
 
 CONVERSATIONS: Final = Path(__file__).with_name("conversations.yml")
@@ -97,9 +98,9 @@ def _converse(
     jobs = {
         name: home.add_job(
             name,
-            job_message(name),
+            JOBS[name].message,
             chat,
-            on_day(day, INTRO[name], 10),
+            on_day(day, JOBS[name].day, HOUR),
         )
         for name in start.jobs
     }

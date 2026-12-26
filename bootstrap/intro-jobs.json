@@ -1,0 +1,15 @@
+{
+  "still_to_come": "- Still to come: intro-backup, intro-calls. If the owner brings one up first, remove its job and take it off this line before you answer. Delete the line when it's empty.",
+  "jobs": [
+    {
+      "name": "intro-backup",
+      "day": 2,
+      "message": "If intro-backup isn't under Still to come in `USER.md`, reply only NO_REPLY. Otherwise take it off that line, then offer a backup, as the `backup` skill says, and nothing else."
+    },
+    {
+      "name": "intro-calls",
+      "day": 3,
+      "message": "If intro-calls isn't under Still to come in `USER.md`, reply only NO_REPLY. Otherwise take it off that line, then offer to answer missed calls, as the `missed-calls` skill says, and nothing else."
+    }
+  ]
+}

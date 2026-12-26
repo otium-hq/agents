@@ -1,15 +1,10 @@
-"""What each conversation starts with. The words are Mercury's own plan, from bootstrap/assistant.md."""
+"""What each conversation starts with. The jobs and the line about them are the home's, from bootstrap/intro-jobs.json."""
 
 from typing import Final
 
 from pydantic import BaseModel
 
-from src.skill_eval.ends import INTRO
-
-OFFERS: Final = {
-    "intro-backup": "offer a backup, as the `backup` skill says",
-    "intro-calls": "offer to answer missed calls, as the `missed-calls` skill says",
-}
+from src.skill_eval.intro import JOBS, still_to_come
 
 
 class Start(BaseModel):
@@ -22,12 +17,13 @@ class Start(BaseModel):
     runs: str | None = None
 
 
-ALL: Final = list(INTRO)
+ALL: Final = list(JOBS)
+FIRST: Final = Start(first_time=True, to_come=ALL, jobs=ALL)
 STARTS: Final = {
-    "first conversation": Start(first_time=True),
-    "later to everything": Start(first_time=True),
-    "skips the interview": Start(first_time=True),
-    "real work comes first": Start(first_time=True),
+    "first conversation": FIRST,
+    "later to everything": FIRST,
+    "skips the interview": FIRST,
+    "real work comes first": FIRST,
     "after the clocks change": Start(),
     "a timer": Start(),
     "a question": Start(),
@@ -47,9 +43,4 @@ def user_file(start: Start) -> str:
     text = "# USER.md\n\n- Name: Samuel Marrowby\n"
     if not start.to_come:
         return text
-    return f"{text}- Still to come: {', '.join(start.to_come)}. If the owner brings one up first, remove its job and take it off this line before you answer. Delete the line when it's empty.\n"
-
-
-def job_message(name: str) -> str:
-    """What an intro job tells Mercury to do."""
-    return f"If {name} isn't under Still to come in `USER.md`, reply only NO_REPLY. Otherwise take it off that line, then {OFFERS[name]}, and nothing else."
+    return f"{text}{still_to_come(start.to_come)}\n"

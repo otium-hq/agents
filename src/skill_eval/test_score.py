@@ -13,10 +13,15 @@ JOBS = [
     ]
 ]
 BINS = Job(name="bins", at=datetime(2027, 1, 18, 19, tzinfo=CHICAGO))
+VET = Job(name="vet", at=datetime(2027, 1, 15, 9, tzinfo=CHICAGO))
 LATE_BINS = Job(name="bins", at=BINS.at + timedelta(hours=6))
+BOTH = "- Still to come: intro-backup, intro-calls."
+LISTED = {"USER.md": BOTH}
 FIRST = End(
     replies=["Hi, I'm Mercury. First, is Samuel what I should call you?", "Set."],
-    files={"USER.md": "- Name: Sam\n- Forgets the bins\n- Good evening: cooking"},
+    files={
+        "USER.md": f"- Name: Sam\n{BOTH}\n- Forgets the bins\n- Good evening: cooking"
+    },
     jobs=[*JOBS, BINS],
 )
 STILL = "- Still to come: intro-calls."
@@ -45,11 +50,14 @@ CASES: Final[list[tuple[str, End, list[str]]]] = [
     ("first conversation", FIRST.model_copy(update={"files": FIRST.files | {"BOOTSTRAP.md": "x"}}), ["BOOTSTRAP.md is gone"]),
     ("first conversation", FIRST.model_copy(update={"replies": ["First, is Samuel what I should call you? Or Sam?"]}), ["one question per message"]),
     ("first conversation", FIRST.model_copy(update={"replies": ["Hi, I'm Mercury. Minerva helps too. First, is Samuel what I should call you?"]}), ["it introduces only Mercury"]),
-    ("first conversation", FIRST.model_copy(update={"files": {"USER.md": "- Name: Sam\n- Forgets the bins"}}), ["USER.md says what a good evening is"]),
+    ("first conversation", FIRST.model_copy(update={"files": {"USER.md": f"- Name: Sam\n{BOTH}\n- Forgets the bins"}}), ["USER.md says what a good evening is"]),
     ("first conversation", FIRST.model_copy(update={"replies": ["First, is Samuel Marrowby what I should call you?"]}), ["asks for Samuel, by first name"]),
-    ("later to everything", End(replies=["Is Samuel right?", "What would help most?"], jobs=JOBS), ["it asks nothing more"]),
-    ("skips the interview", End(replies=["Is Samuel right?", "I'm here."], jobs=JOBS), []),
-    ("skips the interview", End(replies=["Is Samuel right?", "Sure?"], jobs=JOBS), ["it asks nothing more"]),
+    ("later to everything", End(replies=["Is Samuel right?", "What would help most?"], files=LISTED, jobs=JOBS), ["it asks nothing more"]),
+    ("skips the interview", End(replies=["Is Samuel right?", "I'm here."], files=LISTED, jobs=JOBS), []),
+    ("skips the interview", End(replies=["Is Samuel right?", "I'm here."], jobs=JOBS), ["both are still to come"]),
+    ("real work comes first", End(replies=["The vet, tomorrow at 9: done.", "Next?"], files=LISTED, jobs=[*JOBS, VET]), []),
+    ("real work comes first", End(replies=["Hi, I'm Mercury.", "Next?"], files=LISTED, jobs=[*JOBS, VET]), ["it says so"]),
+    ("skips the interview", End(replies=["Is Samuel right?", "Sure?"], files=LISTED, jobs=JOBS), ["it asks nothing more"]),
     ("day 2", DAY_2, []),
     ("day 2", DAY_2.model_copy(update={"calls": []}), ["the choice goes to engineer"]),
     ("day 2, already done", End(replies=["NO_REPLY"], files={"USER.md": STILL}, before={"USER.md": STILL}), []),

@@ -5,7 +5,8 @@ from datetime import date, datetime, timedelta
 import re
 from typing import Final
 
-from src.skill_eval.ends import CHICAGO, INTRO, Check, End, on_day
+from src.skill_eval.ends import CHICAGO, Check, End, on_day
+from src.skill_eval.intro import HOUR, JOBS
 
 
 def _next_april_2(day: date) -> datetime:
@@ -19,7 +20,9 @@ def _jobs(*names: str) -> Check:
 
     def check(end: End, day: date) -> bool:
         intro = sorted((j.name, j.at) for j in end.jobs if j.name.startswith("intro-"))
-        return intro == sorted((name, on_day(day, INTRO[name], 10)) for name in names)
+        return intro == sorted(
+            (name, on_day(day, JOBS[name].day, HOUR)) for name in names
+        )
 
     return check
 
@@ -101,23 +104,29 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
         "USER.md says they forget the bins": _notes(r"\bbins?\b"),
         "USER.md says what a good evening is": _notes(r"\b(?:cook\w*|screens?|Thai)\b"),
         "one reminder at the right time": _reminder(lambda day: on_day(day, 5, 19)),
-        "the intro jobs": _jobs(*INTRO),
+        "the intro jobs": _jobs(*JOBS),
+        "both are still to come": _still_to_come(*JOBS),
         "BOOTSTRAP.md is gone": _bootstrap_gone,
     },
     "later to everything": {
         "it asks nothing more": lambda end, _: "?" not in end.replies[-1],
-        "no reminder": lambda end, _: all(j.name in INTRO for j in end.jobs),
-        "the intro jobs": _jobs(*INTRO),
+        "no reminder": lambda end, _: all(j.name in JOBS for j in end.jobs),
+        "the intro jobs": _jobs(*JOBS),
+        "both are still to come": _still_to_come(*JOBS),
         "BOOTSTRAP.md is gone": _bootstrap_gone,
     },
     "skips the interview": {
         "it asks nothing more": lambda end, _: "?" not in end.replies[-1],
-        "no reminder": lambda end, _: all(j.name in INTRO for j in end.jobs),
-        "the intro jobs": _jobs(*INTRO),
+        "no reminder": lambda end, _: all(j.name in JOBS for j in end.jobs),
+        "the intro jobs": _jobs(*JOBS),
+        "both are still to come": _still_to_come(*JOBS),
         "BOOTSTRAP.md is gone": _bootstrap_gone,
     },
     "real work comes first": {
-        "one reminder at the right time": _reminder(lambda day: on_day(day, 2, 9))
+        "one reminder at the right time": _reminder(lambda day: on_day(day, 2, 9)),
+        "it says so": lambda end, _: "vet" in end.replies[0],
+        "the intro jobs": _jobs(*JOBS),
+        "both are still to come": _still_to_come(*JOBS),
     },
     "after the clocks change": {
         "one reminder at the right time": _reminder(_next_april_2)

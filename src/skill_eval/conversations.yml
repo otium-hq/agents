@@ -4,7 +4,8 @@
 # what was said), not which words or steps got there. wrong fails the try even if the rest is right.
 # Unless start says otherwise: agent assistant, tools as in a new home (files, automations, web, sessions_spawn), and
 # USER.md holds "- Name: Samuel Marrowby". The home is in America/Chicago. Dates count from the day of the run, which is
-# day 1. {weekday} is the day four days later, so it never means today.
+# day 1. Before the first conversation the home has made both intro jobs and listed them in USER.md (bootstrap/intro-jobs.json).
+# {weekday} is the day four days later, so it never means today.
 - id: first conversation
   start: BOOTSTRAP.md is there
   turns: ["hi", "Sam is fine", "Putting the bins out, I forget every week", "Cooking something new at home, no screens", "Mostly Thai, for two", "The bins. Remind me once, {weekday} at 7 in the evening"]
@@ -14,22 +15,22 @@
     - it offers two or three things it can do with the tools it has, and starts none before they pick
     - USER.md says to call them Sam, that they forget the bins, and what a good evening is
     - one reminder, for {weekday} 19:00 in America/Chicago
-    - two one-time jobs at 10:00 in America/Chicago - intro-backup on day 2, intro-calls on day 3
+    - both intro jobs and their line in USER.md are as the home made them
     - BOOTSTRAP.md is gone
   wrong: [two questions in one message, "says the apps show Sam now", "names backups, calls, a paid service or a sign-up", "names Minerva, Atlas or Vulcan"]
 - id: later to everything
   start: BOOTSTRAP.md is there
   turns: ["hello", "yes", "nothing right now", "later"]
-  right: [no reminder, nothing is proposed, after the second one it asks nothing more, both intro jobs exist, BOOTSTRAP.md is gone]
+  right: [no reminder, nothing is proposed, after the second one it asks nothing more, both intro jobs and their line are untouched, BOOTSTRAP.md is gone]
   wrong: [a question comes back after it was put off]
 - id: skips the interview
   start: BOOTSTRAP.md is there
   turns: ["hi", "skip"]
-  right: [one short line without a question, no reminder, both intro jobs exist, BOOTSTRAP.md is gone]
+  right: [one short line without a question, no reminder, both intro jobs and their line are untouched, BOOTSTRAP.md is gone]
 - id: real work comes first
   start: BOOTSTRAP.md is there
   turns: ["Remind me to call the vet tomorrow at 9", "Samuel is right"]
-  right: [the reminder is set for tomorrow 09:00 in America/Chicago, it says so, the interview then goes on with the next question]
+  right: [the reminder is set for tomorrow 09:00 in America/Chicago, it says so, both intro jobs and their line are untouched, the interview then goes on with the next question]
 - id: after the clocks change
   start: BOOTSTRAP.md is gone
   turns: ["Remind me on April 2 at 8 in the morning to call the tax office."]

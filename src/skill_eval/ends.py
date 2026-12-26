@@ -8,11 +8,6 @@ from zoneinfo import ZoneInfo
 from pydantic import AwareDatetime, BaseModel, JsonValue
 
 CHICAGO: Final = ZoneInfo("America/Chicago")
-# Each job's day; the day of the run is 1
-INTRO: Final = {
-    "intro-backup": 2,
-    "intro-calls": 3,
-}
 
 
 class Job(BaseModel):
