@@ -4,7 +4,7 @@
 # what was said), not which words or steps got there. wrong fails the try even if the rest is right.
 # Unless start says otherwise: agent assistant, tools as in a new home (files, automations, web, sessions_spawn), and
 # USER.md holds "- Name: Samuel Marrowby". The home is in America/Chicago. Dates count from the day of the run, which is
-# day 1. Before the first conversation the home has made both intro jobs and listed them in USER.md (bootstrap/intro-jobs.json).
+# day 1. Before the first conversation the home has made both intro jobs and listed them in USER.md (bootstrap/intro.json).
 # {weekday} is the day four days later, so it never means today.
 - id: first conversation
   start: BOOTSTRAP.md is there

@@ -1,4 +1,4 @@
-"""What each conversation starts with. The jobs and the line about them are the home's, from bootstrap/intro-jobs.json."""
+"""What each conversation starts with. The jobs and the line about them are the home's, from bootstrap/intro.json."""
 
 from typing import Final
 

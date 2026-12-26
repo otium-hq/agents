@@ -21,7 +21,7 @@ import yaml
 
 from src.skill_eval import throwaway as home
 from src.skill_eval.ends import CHICAGO, End, Job, ToolCall, on_day
-from src.skill_eval.intro import HOUR, JOBS
+from src.skill_eval.intro import JOBS
 from src.skill_eval.score import failed
 from src.skill_eval.starts import STARTS, Start, user_file
 from src.skill_eval.state import Setup
@@ -100,7 +100,7 @@ def _converse(
             name,
             JOBS[name].message,
             chat,
-            on_day(day, JOBS[name].day, HOUR),
+            on_day(day, JOBS[name].day, JOBS[name].time.hour),
         )
         for name in start.jobs
     }

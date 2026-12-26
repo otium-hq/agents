@@ -6,7 +6,7 @@ import re
 from typing import Final
 
 from src.skill_eval.ends import CHICAGO, Check, End, on_day
-from src.skill_eval.intro import HOUR, JOBS
+from src.skill_eval.intro import JOBS
 
 
 def _next_april_2(day: date) -> datetime:
@@ -21,7 +21,7 @@ def _jobs(*names: str) -> Check:
     def check(end: End, day: date) -> bool:
         intro = sorted((j.name, j.at) for j in end.jobs if j.name.startswith("intro-"))
         return intro == sorted(
-            (name, on_day(day, JOBS[name].day, HOUR)) for name in names
+            (name, on_day(day, JOBS[name].day, JOBS[name].time.hour)) for name in names
         )
 
     return check
