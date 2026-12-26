@@ -122,6 +122,8 @@ def add_job(name: str, message: str, chat: str, at: AwareDatetime) -> str:
         "name": name,
         "agentId": "assistant",
         "sessionKey": chat,
+        # Reason: as in a real home; a job without an owner can't be listed or removed from the owner's chat
+        "owner": {"agentId": "assistant", "sessionKey": chat},
         "sessionTarget": "current",
         "wakeMode": "now",
         "deleteAfterRun": True,
