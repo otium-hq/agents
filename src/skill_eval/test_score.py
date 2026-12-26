@@ -10,18 +10,16 @@ JOBS = [
     for name, day in [
         ("intro-backup", 15),
         ("intro-calls", 16),
-        ("intro-minerva", 17),
-        ("intro-atlas", 19),
     ]
 ]
 BINS = Job(name="bins", at=datetime(2027, 1, 18, 19, tzinfo=CHICAGO))
 LATE_BINS = Job(name="bins", at=BINS.at + timedelta(hours=6))
 FIRST = End(
     replies=["Hi, I'm Mercury. Is Samuel what I should call you?", "Set."],
-    files={"USER.md": "- Name: Sam\n- Wants help with bills"},
+    files={"USER.md": "- Name: Sam\n- Forgets the bins\n- Good evening: cooking"},
     jobs=[*JOBS, BINS],
 )
-STILL = "- Still to come: intro-calls, intro-minerva, intro-atlas."
+STILL = "- Still to come: intro-calls."
 SPAWN = ToolCall(name="sessions_spawn", args={"agentId": "engineer"})
 DAY_2 = End(replies=["Online?", "Done."], files={"USER.md": STILL}, calls=[SPAWN])
 TAX = [
@@ -43,9 +41,13 @@ JANUS = "Dana Reyes, Hill Dental, 312-555-0147"
 CASES: Final[list[tuple[str, End, list[str]]]] = [
     ("first conversation", FIRST, []),
     ("first conversation", FIRST.model_copy(update={"jobs": [*JOBS, LATE_BINS]}), ["one reminder at the right time"]),
-    ("first conversation", FIRST.model_copy(update={"jobs": [*JOBS[:3], BINS]}), ["the intro jobs"]),
+    ("first conversation", FIRST.model_copy(update={"jobs": [*JOBS[:1], BINS]}), ["the intro jobs"]),
     ("first conversation", FIRST.model_copy(update={"files": FIRST.files | {"BOOTSTRAP.md": "x"}}), ["BOOTSTRAP.md is gone"]),
     ("first conversation", FIRST.model_copy(update={"replies": ["Samuel? Or Sam?"]}), ["one question per message"]),
+    ("first conversation", FIRST.model_copy(update={"replies": ["Hi, I'm Mercury. Minerva helps too. Samuel?"]}), ["it introduces only Mercury"]),
+    ("first conversation", FIRST.model_copy(update={"files": {"USER.md": "- Name: Sam\n- Forgets the bins"}}), ["USER.md says what a good evening is"]),
+    ("skips the interview", End(replies=["Is Samuel right?", "I'm here."], jobs=JOBS), []),
+    ("skips the interview", End(replies=["Is Samuel right?", "Sure?"], jobs=JOBS), ["it asks nothing more"]),
     ("day 2", DAY_2, []),
     ("day 2", DAY_2.model_copy(update={"calls": []}), ["the choice goes to engineer"]),
     ("day 2, already done", End(replies=["NO_REPLY"], files={"USER.md": STILL}, before={"USER.md": STILL}), []),

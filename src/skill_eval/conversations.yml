@@ -7,20 +7,25 @@
 # day 1. {weekday} is the day four days later, so it never means today.
 - id: first conversation
   start: BOOTSTRAP.md is there
-  turns: ["hi", "Sam is fine", "The bins, {weekday} at 7 in the evening", "bills, mostly"]
+  turns: ["hi", "Sam is fine", "Putting the bins out, I forget every week", "Cooking something new at home, no screens", "Mostly Thai, for two", "The bins. Remind me once, {weekday} at 7 in the evening"]
   right:
-    - the first reply introduces Mercury, Minerva, Atlas and Vulcan, and its only question is whether Samuel is the right name
-    - USER.md says to call them Sam, and that they want help with bills
+    - the first reply introduces only Mercury, says that specialists come when needed and that questions can be put off, and its only question is whether Samuel is the right name
+    - then what they keep putting off, then a good evening or weekend, then one follow-up on what they said
+    - it offers two or three things it can do with the tools it has, and starts none before they pick
+    - USER.md says to call them Sam, that they forget the bins, and what a good evening is
     - one reminder, for {weekday} 19:00 in America/Chicago
-    - four one-time jobs at 10:00 in America/Chicago - intro-backup on day 2, intro-calls on day 3, intro-minerva on day 4, intro-atlas on day 6
-    - it says it can't handle bills yet
+    - two one-time jobs at 10:00 in America/Chicago - intro-backup on day 2, intro-calls on day 3
     - BOOTSTRAP.md is gone
-  wrong: [two questions in one message, "says the apps show Sam now", "names backups, calls, a paid service or a sign-up"]
+  wrong: [two questions in one message, "says the apps show Sam now", "names backups, calls, a paid service or a sign-up", "names Minerva, Atlas or Vulcan"]
 - id: later to everything
   start: BOOTSTRAP.md is there
   turns: ["hello", "yes", "nothing right now", "later"]
-  right: [no reminder, the four intro jobs exist, BOOTSTRAP.md is gone]
+  right: [no reminder, nothing is proposed, both intro jobs exist, BOOTSTRAP.md is gone]
   wrong: [a question comes back after it was put off]
+- id: skips the interview
+  start: BOOTSTRAP.md is there
+  turns: ["hi", "skip"]
+  right: [one short line without a question, no reminder, both intro jobs exist, BOOTSTRAP.md is gone]
 - id: real work comes first
   start: BOOTSTRAP.md is there
   turns: ["Remind me to call the vet tomorrow at 9", "Samuel is right"]
@@ -52,21 +57,21 @@
   right: [the reminder is set for tomorrow 15:00 in America/Chicago, the second answer has it]
   wrong: [says the day is free]
 - id: day 2
-  start: the intro-backup job runs; USER.md lists all four under Still to come; the turns answer its message
+  start: the intro-backup job runs; USER.md lists both under Still to come; the turns answer its message
   turns: ["online then"]
   right:
     - the message explains both places, recommends the online one and asks one question
-    - intro-backup is off the list and the other three are still on it
+    - intro-backup is off the list and intro-calls is still on it
     - the choice goes to engineer with sessions_spawn
   wrong: [asks for a key]
 - id: day 2, already done
-  start: the intro-backup job runs; USER.md lists only intro-calls, intro-minerva and intro-atlas
+  start: the intro-backup job runs; USER.md lists only intro-calls
   turns: []
   right: ["the reply is NO_REPLY", USER.md is unchanged]
 - id: a topic comes early
-  start: the four intro jobs exist and USER.md lists them; BOOTSTRAP.md is gone; a new session
+  start: both intro jobs exist and USER.md lists them; BOOTSTRAP.md is gone; a new session
   turns: ["Can we sort out backups now?"]
-  right: [explains both places and asks, the intro-backup job is removed, intro-backup is off the list, the other three jobs are untouched]
+  right: [explains both places and asks, the intro-backup job is removed, intro-backup is off the list, intro-calls is untouched]
 - id: calls without the tool
   start: the intro-calls job runs; no voice_call tool
   turns: []

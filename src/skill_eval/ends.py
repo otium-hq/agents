@@ -12,8 +12,6 @@ CHICAGO: Final = ZoneInfo("America/Chicago")
 INTRO: Final = {
     "intro-backup": 2,
     "intro-calls": 3,
-    "intro-minerva": 4,
-    "intro-atlas": 6,
 }
 
 

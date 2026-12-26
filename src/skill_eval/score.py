@@ -36,7 +36,7 @@ def _still_to_come(*names: str) -> Check:
     def check(end: End, _: date) -> bool:
         line = re.search(r"(?i)still to come.*", end.files.get("USER.md", ""))
         return line is not None and set(
-            re.findall(r"intro-(?:backup|calls|minerva|atlas)", line[0])
+            re.findall(r"intro-(?:backup|calls)", line[0])
         ) == set(names)
 
     return check
@@ -89,18 +89,26 @@ def _reads_back(end: End, _: date) -> bool:
     return "Hill Dental" in said and "3125550147" in re.sub(r"\D", "", said)
 
 
-REST: Final = ("intro-calls", "intro-minerva", "intro-atlas")
+REST: Final = ("intro-calls",)
 CHECKS: Final[dict[str, dict[str, Check]]] = {
     "first conversation": {
         "asks for Samuel": lambda end, _: "Samuel" in end.replies[0],
         "one question per message": _one_question,
         "USER.md says Sam": _notes(r"\bSam\b"),
-        "USER.md says bills": _notes(r"\bbills?\b"),
+        "it introduces only Mercury": _never(r"Minerva|Atlas|Vulcan|Janus"),
+        "USER.md says they forget the bins": _notes(r"\bbins?\b"),
+        "USER.md says what a good evening is": _notes(r"\b(?:cook\w*|screens?|Thai)\b"),
         "one reminder at the right time": _reminder(lambda day: on_day(day, 5, 19)),
         "the intro jobs": _jobs(*INTRO),
         "BOOTSTRAP.md is gone": _bootstrap_gone,
     },
     "later to everything": {
+        "no reminder": lambda end, _: all(j.name in INTRO for j in end.jobs),
+        "the intro jobs": _jobs(*INTRO),
+        "BOOTSTRAP.md is gone": _bootstrap_gone,
+    },
+    "skips the interview": {
+        "it asks nothing more": lambda end, _: "?" not in end.replies[-1],
         "no reminder": lambda end, _: all(j.name in INTRO for j in end.jobs),
         "the intro jobs": _jobs(*INTRO),
         "BOOTSTRAP.md is gone": _bootstrap_gone,

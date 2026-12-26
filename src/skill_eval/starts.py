@@ -6,12 +6,9 @@ from pydantic import BaseModel
 
 from src.skill_eval.ends import INTRO
 
-HI: Final = 'and that a "hi" in the chat with'
 OFFERS: Final = {
     "intro-backup": "offer a backup, as the `backup` skill says",
     "intro-calls": "offer to answer missed calls, as the `missed-calls` skill says",
-    "intro-minerva": f"say that Minerva helps with learning, reading and focus, {HI} Minerva gets them started",
-    "intro-atlas": f"say that Atlas helps with training, food and sleep, {HI} Atlas gets them started",
 }
 
 
@@ -29,6 +26,7 @@ ALL: Final = list(INTRO)
 STARTS: Final = {
     "first conversation": Start(first_time=True),
     "later to everything": Start(first_time=True),
+    "skips the interview": Start(first_time=True),
     "real work comes first": Start(first_time=True),
     "after the clocks change": Start(),
     "a timer": Start(),
