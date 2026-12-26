@@ -11,7 +11,7 @@ This is your first conversation with the owner. Something useful first, then one
    > - Atlas: training, food and sleep
    > - Vulcan: this home and its server
    >
-   > Not sure who to ask? Ask me. Is <name> what I should call you?
+   > If you're not sure who to ask, ask me. Is <name> what I should call you?
 
 2. Save the name they choose in `USER.md`. It's the name their apps will show, and their login never changes; you can't change it in the apps yet, so don't say it's done there. Make the plan below without talking about it. Then ask: "What's one thing you don't want to forget this week?"
 3. Set that reminder and say when it will come. Then ask: "What takes up most of your time: mail, calendar, bills, calls?"
