@@ -1,11 +1,12 @@
 from collections.abc import Generator
 from contextlib import contextmanager
+from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
 import json
 from pathlib import Path
 from threading import Thread
 import time
-from urllib.request import Request, urlopen
+from typing import override
 
 from src.skill_eval.clock import Asked, clock
 
@@ -34,6 +35,7 @@ class Model(BaseHTTPRequestHandler):
         end = {"choices": [], "usage": usage}
         self.wfile.write(f"data: {json.dumps(end)}\n\ndata: [DONE]\n\n".encode())
 
+    @override
     def log_message(self, format: str, *args: object) -> None:
         """Stay quiet."""
 
@@ -41,7 +43,7 @@ class Model(BaseHTTPRequestHandler):
 @contextmanager
 def _running(server: HTTPServer) -> Generator[str]:
     Thread(target=server.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{server.server_port}"
+    yield f"127.0.0.1:{server.server_port}"
     server.shutdown()
     server.server_close()
 
@@ -56,9 +58,9 @@ def _ask(level: str, notes: Path) -> tuple[str, Asked]:
         _running(ThreadingHTTPServer(("127.0.0.1", 0), Model)) as model,
         _running(clock(0, model, level, notes)) as url,
     ):
-        where = f"{url}/v1/chat/completions"
-        asked = Request(where, json.dumps(body).encode())  # noqa: S310
-        answer = urlopen(asked, timeout=10).read().decode()  # noqa: S310  # nosec B310
+        there = HTTPConnection(url, timeout=10)
+        there.request("POST", "/v1/chat/completions", json.dumps(body))
+        answer = there.getresponse().read().decode()
         deadline = time.monotonic() + 5
         while not notes.exists() and time.monotonic() < deadline:
             time.sleep(0.01)

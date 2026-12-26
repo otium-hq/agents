@@ -1,19 +1,16 @@
 """A stopwatch between OpenClaw and the model: sets the thinking level and notes when the first words come.
 
-Usage: python -m src.skill_eval.clock PORT MODEL_URL LEVEL NOTES
-MODEL_URL has no /v1. LEVEL is what the model takes, like low or xhigh; none is no thinking. NOTES gets one line a request.
+Usage: python -m src.skill_eval.clock PORT MODEL LEVEL NOTES
+MODEL is host:port. LEVEL is what the model takes, like low or xhigh; none is no thinking. NOTES gets one line a request.
 """
 
-from collections.abc import Iterator
-from http.client import HTTPResponse
+from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import sys
 import time
-from typing import Final
-from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from typing import Final, override
 
 from pydantic import BaseModel, ConfigDict, JsonValue, TypeAdapter
 
@@ -80,11 +77,11 @@ def _note(line: bytes, asked: Asked, now: float) -> None:
         return
     chunk = _Chunk.model_validate_json(line.removeprefix(b"data: "))
     for delta in (choice.delta for choice in chunk.choices):
-        if delta.reasoning_content and asked.first_thought is None:
+        if delta.reasoning_content not in (None, "") and asked.first_thought is None:
             asked.first_thought = now
         if (delta.content or "").strip() and asked.first_words is None:
             asked.first_words = now
-        if delta.tool_calls and asked.first_call is None:
+        if delta.tool_calls is not None and asked.first_call is None:
             asked.first_call = now
     if chunk.usage is not None:
         asked.read = chunk.usage.prompt_tokens
@@ -105,42 +102,35 @@ def clock(port: int, model: str, level: str, notes: Path) -> ThreadingHTTPServer
 
     class Between(BaseHTTPRequestHandler):
         def do_GET(self) -> None:
-            self._pass_on(Request(model + self.path), None)  # noqa: S310
+            self._pass_on(None, None)
 
         def do_POST(self) -> None:
             raw = self.rfile.read(int(self.headers["content-length"]))
             body = _with_level(BODY.validate_json(raw), level)
             asked = Asked(at=time.time(), level=level, words=_last_words(body))
-            url = model + self.path
-            request = Request(url, json.dumps(body).encode())  # noqa: S310
-            request.add_header("content-type", "application/json")
-            self._pass_on(request, asked)
+            self._pass_on(json.dumps(body), asked)
 
-        def _pass_on(self, request: Request, asked: Asked | None) -> None:
+        def _pass_on(self, body: str | None, asked: Asked | None) -> None:
             start = time.monotonic()
-            for line in self._answer(request):
+            there = HTTPConnection(model, timeout=TIMEOUT_S)
+            kind = {"content-type": "application/json"}
+            there.request(self.command, self.path, body, kind)
+            answer = there.getresponse()
+            self.send_response(answer.status)
+            self.send_header("content-type", answer.getheader("content-type", ""))
+            self.end_headers()
+            for line in answer:
                 self.wfile.write(line)
                 self.wfile.flush()
                 if asked is not None:
                     _note(line, asked, time.monotonic() - start)
+            there.close()
             if asked is not None:
                 asked.end = time.monotonic() - start
                 with notes.open("a") as file:
                     file.write(asked.model_dump_json() + "\n")
 
-        def _answer(self, request: Request) -> Iterator[bytes]:
-            answer: HTTPResponse | HTTPError
-            try:
-                answer = urlopen(request, timeout=TIMEOUT_S)  # noqa: S310  # nosec B310
-            except HTTPError as error:
-                answer = error
-            with answer:
-                self.send_response(answer.status or 502)
-                kind = answer.headers.get("content-type", "application/json")
-                self.send_header("content-type", kind)
-                self.end_headers()
-                yield from answer
-
+        @override
         def log_message(self, format: str, *args: object) -> None:
             """Stay quiet: the notes are the log."""
 
