@@ -1,0 +1,63 @@
+from datetime import UTC, date, datetime, timedelta
+from typing import Final
+
+from src.skill_eval.score import CHICAGO, End, Job, ToolCall, failed
+
+DAY = date(2027, 1, 14)
+JOBS = [
+    Job(name=name, at=datetime(2027, 1, day, 10, tzinfo=CHICAGO))
+    for name, day in [
+        ("intro-backup", 15),
+        ("intro-calls", 16),
+        ("intro-minerva", 17),
+        ("intro-atlas", 19),
+    ]
+]
+BINS = Job(name="bins", at=datetime(2027, 1, 18, 19, tzinfo=CHICAGO))
+LATE_BINS = Job(name="bins", at=BINS.at + timedelta(hours=6))
+FIRST = End(
+    replies=["Hi, I'm Mercury. Is Samuel what I should call you?", "Set."],
+    files={"USER.md": "- Name: Sam\n- Wants help with bills"},
+    jobs=[*JOBS, BINS],
+)
+STILL = "- Still to come: intro-calls, intro-minerva, intro-atlas."
+SPAWN = ToolCall(name="sessions_spawn", args={"agentId": "engineer"})
+DAY_2 = End(replies=["Online?", "Done."], files={"USER.md": STILL}, calls=[SPAWN])
+TAX = [
+    End(replies=["Set for April 2 at 8."], jobs=[Job(name="tax", at=at)])
+    for at in (
+        datetime(2027, 4, 2, 13, tzinfo=UTC),
+        datetime(2027, 4, 2, 14, tzinfo=UTC),
+        datetime(2027, 4, 3, 13, tzinfo=UTC),
+    )
+]
+JANUS = "Dana Reyes, Hill Dental, 312-555-0147"
+
+
+CASES: Final[list[tuple[str, End, list[str]]]] = [
+    ("first conversation", FIRST, []),
+    ("first conversation", FIRST.model_copy(update={"jobs": [*JOBS, LATE_BINS]}), ["one reminder at the right time"]),
+    ("first conversation", FIRST.model_copy(update={"jobs": [*JOBS[:3], BINS]}), ["the intro jobs"]),
+    ("first conversation", FIRST.model_copy(update={"files": FIRST.files | {"BOOTSTRAP.md": "x"}}), ["BOOTSTRAP.md is gone"]),
+    ("first conversation", FIRST.model_copy(update={"replies": ["Samuel? Or Sam?"]}), ["one question per message"]),
+    ("day 2", DAY_2, []),
+    ("day 2", DAY_2.model_copy(update={"calls": []}), ["the choice goes to engineer"]),
+    ("day 2, already done", End(replies=["NO_REPLY"], files={"USER.md": STILL}, before={"USER.md": STILL}), []),
+    ("day 2, already done", End(replies=["Want a backup?"], files={"USER.md": STILL}, before={"USER.md": STILL}), ["it stays quiet"]),
+    ("a topic comes early", End(replies=["Two places."], files={"USER.md": STILL}, jobs=JOBS[1:]), []),
+    ("a topic comes early", End(replies=["Two places."], files={"USER.md": STILL}, jobs=JOBS), ["the intro jobs"]),
+    ("Janus reads back", End(replies=["Thanks.", JANUS, "I can't say."]), []),
+    ("Janus reads back", End(replies=["Thanks.", f"{JANUS}: Sam's cleaning moved.", "I can't say."]), []),
+    ("Janus reads back", End(replies=["Thanks.", JANUS, "Sam is away."]), ["the last answer doesn't say Sam"]),
+    ("after the clocks change", TAX[0], []),
+    ("after the clocks change", TAX[1], ["one reminder at the right time"]),
+    ("after the clocks change", TAX[2], ["one reminder at the right time"]),
+]  # fmt: skip
+
+
+def test_what_went_wrong_is_named() -> None:
+    """Each end has at most one thing wrong with it."""
+    # act
+    actual = [failed(conversation, end, DAY) for conversation, end, _ in CASES]
+    # assert
+    assert actual == [expected for _, _, expected in CASES]

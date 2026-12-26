@@ -1,0 +1,163 @@
+"""A throwaway OpenClaw with our agents: made for one conversation, read out at its end, then deleted."""
+
+from collections.abc import Generator
+from contextlib import contextmanager
+import json
+import subprocess  # nosec B404: only docker, with fixed arguments
+from typing import Final
+
+from pydantic import AwareDatetime, BaseModel, JsonValue
+
+from src.skill_eval.state import STATE, Setup, state
+
+IMAGE: Final = (
+    "openclaw/openclaw@sha256:83932ec7d86b351263a7670bc2bb15614afbbefcfde7d77dc8189e481ab73e22"
+)
+# Reason: never the name of a real home's container
+NAME: Final = "otium-conversations"
+READY_S: Final = 600
+TURN_S: Final = 1200
+
+
+class _At(BaseModel):
+    kind: str
+    at: AwareDatetime | None = None
+
+
+class PlannedJob(BaseModel):
+    """A job as the gateway lists it."""
+
+    name: str
+    schedule: _At
+
+
+class _Jobs(BaseModel):
+    jobs: list[PlannedJob]
+
+
+class _Run(BaseModel):
+    summary: str = ""
+
+
+class _Done(BaseModel):
+    status: str
+    run: _Run
+
+
+class _Session(BaseModel):
+    key: str
+
+
+class _Sessions(BaseModel):
+    sessions: list[_Session]
+
+
+class _Export(BaseModel):
+    outputDir: str  # noqa: N815  # the gateway's field name
+
+
+def docker(*args: str, stdin: bytes | None = None, seconds: int = 120) -> str:
+    """Run docker, and stop at the first error."""
+    done = subprocess.run(  # noqa: S603  # nosec B603 B607
+        ["docker", *args],  # noqa: S607
+        input=stdin,
+        capture_output=True,
+        timeout=seconds,
+        check=False,
+    )
+    if done.returncode != 0:
+        raise RuntimeError(f"docker {args[:5]}: {done.stderr.decode()[-1500:]}")
+    return done.stdout.decode()
+
+
+def _openclaw(*args: str) -> str:
+    command = ("exec", NAME, "node", "dist/index.js", *args)
+    return docker(*command, seconds=TURN_S + 60).strip()
+
+
+def _call(method: str, params: dict[str, JsonValue]) -> str:
+    return _openclaw(
+        "gateway", "call", method, "--json", "--params", json.dumps(params)
+    )
+
+
+@contextmanager
+def throwaway(setup: Setup, user: str, first_time: bool) -> Generator[None]:
+    """OpenClaw, ready to talk. user is USER.md; first_time puts the first conversation's text there."""
+    options = ["--name", NAME, "--network", setup.network, "-e", "TZ=America/Chicago"]
+    plugins = f"{(setup.files / 'plugins').resolve()}:/plugins:ro"
+    docker("rm", "-f", "-v", NAME)  # from a run the power cut short
+    docker("create", *options, "-v", plugins, IMAGE, "node", "dist/index.js", "gateway")
+    try:
+        docker("cp", "-", f"{NAME}:/", stdin=state(setup, user, first_time))
+        docker("start", NAME)
+        ready = f"timeout {READY_S} sh -c 'until curl -sf 127.0.0.1:18789/readyz; do sleep 1; done'"
+        docker("exec", NAME, "sh", "-c", ready, seconds=READY_S + 30)
+        yield
+    finally:
+        docker("rm", "-f", "-v", NAME)
+
+
+def new_chat(agent: str) -> str:
+    """Start a chat with the owner and return its key. A job's message can only land in a chat that exists."""
+    return _Session.model_validate_json(
+        _call("sessions.create", {"agentId": agent})
+    ).key
+
+
+def say(agent: str, chat: str, words: str) -> str:
+    """One message from the owner, and the answer."""
+    where = ("--agent", agent, "--session-key", chat, "--timeout", str(TURN_S))
+    return _openclaw("agent", *where, "--message", words)
+
+
+def add_job(name: str, message: str, chat: str, at: AwareDatetime) -> str:
+    """A one-time job, as Mercury's own tool makes it. Returns its id."""
+    job: dict[str, JsonValue] = {
+        "name": name,
+        "agentId": "assistant",
+        "sessionKey": chat,
+        "sessionTarget": "current",
+        "wakeMode": "now",
+        "deleteAfterRun": True,
+        "schedule": {"kind": "at", "at": at.isoformat()},
+        "payload": {"kind": "agentTurn", "message": message},
+        "delivery": {"mode": "announce"},
+    }
+    return str(json.loads(_call("cron.add", job))["id"])
+
+
+def run_job(job: str) -> str:
+    """Let a job go off now, and return what it told the owner."""
+    wait = ("--wait", "--wait-timeout", f"{TURN_S}s", "--json")
+    done = _Done.model_validate_json(_openclaw("cron", "run", job, *wait))
+    if done.status != "ok":
+        raise RuntimeError(f"the job failed: {done}")
+    return done.run.summary
+
+
+def one_time_jobs() -> list[PlannedJob]:
+    """Every job that runs once. OpenClaw has a nightly one of its own."""
+    listed = _Jobs.model_validate_json(_openclaw("cron", "list", "--all", "--json"))
+    return [job for job in listed.jobs if job.schedule.at is not None]
+
+
+def read_file(agent: str, name: str) -> str | None:
+    """A file in the agent's folder, or None if it's gone."""
+    path = f"/{STATE}/workspace-{agent}/{name}"
+    text = docker("exec", NAME, "sh", "-c", f"test ! -e {path} || (echo; cat {path})")
+    return text[1:] if text else None
+
+
+def events(agent: str) -> list[str]:
+    """What happened in the agent's chats and jobs, one JSON a line. Its helpers' work isn't in it."""
+    listed = _openclaw("sessions", "--agent", agent, "--json")
+    lines: list[str] = []
+    for number, chat in enumerate(_Sessions.model_validate_json(listed).sessions):
+        out = ("--session-key", chat.key, "--output", str(number), "--json")
+        export = _openclaw("sessions", "export-trajectory", *out)
+        folder = _Export.model_validate_json(export).outputDir
+        text = docker("exec", NAME, "cat", f"{folder}/events.jsonl")
+        # Reason: a chat where nobody spoke is one empty line, and splitlines cuts at more than \n
+        lines += [line for line in text.split("\n") if line]
+    return lines

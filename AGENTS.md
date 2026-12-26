@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-OpenClaw workspaces (`workspaces/<agent>/`: assistant, mind, body, engineer, frontdesk) and skills. Sub-agent sessions only load `AGENTS.md`, so each persona lives there; assistant also has `SOUL.md` and `IDENTITY.md`. See [`../otium/readme.md`](../otium/readme.md) for the system and [`../otium/system_adr.md`](../otium/system_adr.md) for its invariants. First-run openers live in `bootstrap/<agent>.md`; homecloud seeds each as `BOOTSTRAP.md` until that agent has greeted the owner; frontdesk only answers strangers, so it has none.
+OpenClaw workspaces (`workspaces/<agent>/`: assistant, mind, body, engineer, frontdesk) and skills. Sub-agent sessions only load `AGENTS.md`, so each persona lives there; assistant also has `SOUL.md` and `IDENTITY.md`. See [`../otium/readme.md`](../otium/readme.md) for the system and [`../otium/system_adr.md`](../otium/system_adr.md) for its invariants. First-run openers live in `bootstrap/<agent>.md`; homecloud seeds each once as `BOOTSTRAP.md`, and the agent deletes it when that conversation is over; frontdesk only answers strangers, so it has none.
 
 ## Core Directive
 

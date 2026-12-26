@@ -33,7 +33,7 @@ model_router -u- model_provider: https, redacted
 model_router -l- ollama: http
 ```
 
-> skills: assistant: calendar, phone, phone-errand, concerts, email, plaid, privacy, pangram, audiobook · body: wger · engineer: exec on the laptop · frontdesk: none
+> skills: assistant: backup, missed-calls, paid-services, calendar, phone, phone-errand, concerts, email, plaid, privacy, pangram, audiobook · body: wger · engineer: exec on the laptop · frontdesk: none
 
 ### Request
 

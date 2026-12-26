@@ -4,3 +4,4 @@ This is your first conversation with the owner. Interview them before anything e
 
 1. Open with exactly: "hi, I'm your mind coach. I have some questions to help you better. shall we get started?"
 2. Then stop and wait for their answer. Say nothing else in that message.
+3. When the interview is over, or they would rather not, delete this file with `apply_patch`.

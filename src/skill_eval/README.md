@@ -2,6 +2,8 @@
 
 Each case asks one agent, through the live gateway on the home server, a question it can only answer by using one of its skills, then checks the reply. These are LLM turns against real services, so they run **on demand only**, never in CI or on deploy. The home server's own checks cover the deploy facts: the skills are shipped and the services are reachable.
 
+The conversations of the first week have [a runner of their own](#conversations).
+
 The cases live in [`cases.yml`](cases.yml), outside `workspaces/`. Only the skill folders reach the gateway, and the agents must not be able to read the expected answers.
 
 | case | agent | proves |
@@ -30,3 +32,17 @@ Needs ssh to the home server (`skill_eval` in [`cfg.yml`](../../cfg.yml)), `LIFE
 ```bash
 uv run python -m src.skill_eval.run    # from the repo root; ~2 min, exits 1 if any case fails
 ```
+
+## Conversations
+
+[`conversations.yml`](conversations.yml) holds conversations of the first week. The runner has each one in a fresh OpenClaw with the config homecloud makes, in a container called `otium-conversations`. It never touches a real home, publishes no port, and is deleted after each try, also when the run is stopped.
+
+```bash
+uv run python -m src.skill_eval.converse FILES OUT http://127.0.0.1:PORT/v1 MODEL container:MODEL_CONTAINER
+```
+
+- `FILES`: `openclaw.json`, `secrets.json` with made-up values, and `plugins/`.
+- `OUT`: `tries.jsonl`, one line per try, and everything that happened in each try. A rerun carries on where it stopped.
+- The last word is docker's network. `container:NAME` shares the model's own, so OpenClaw reaches it at 127.0.0.1.
+
+`failed` lists what code can check: files, jobs, tool calls and a few words. An empty list isn't a pass yet: a person still reads the wording against `right` and `wrong`. Conversations that need a made-up tool aren't run yet.
