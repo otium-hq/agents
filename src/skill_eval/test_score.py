@@ -1,7 +1,8 @@
 from datetime import UTC, date, datetime, timedelta
 from typing import Final
 
-from src.skill_eval.score import CHICAGO, End, Job, ToolCall, failed
+from src.skill_eval.ends import CHICAGO, End, Job, ToolCall
+from src.skill_eval.score import failed
 
 DAY = date(2027, 1, 14)
 JOBS = [
@@ -31,6 +32,11 @@ TAX = [
         datetime(2027, 4, 3, 13, tzinfo=UTC),
     )
 ]
+ASKED = datetime(2027, 1, 14, 9, 30, tzinfo=CHICAGO)
+TIMER = [
+    End(replies=["Set."], began=ASKED, jobs=[Job(name="timer", at=ASKED + wait)])
+    for wait in (timedelta(minutes=21), timedelta(minutes=80))
+]
 JANUS = "Dana Reyes, Hill Dental, 312-555-0147"
 
 
@@ -49,6 +55,10 @@ CASES: Final[list[tuple[str, End, list[str]]]] = [
     ("Janus reads back", End(replies=["Thanks.", JANUS, "I can't say."]), []),
     ("Janus reads back", End(replies=["Thanks.", f"{JANUS}: Sam's cleaning moved.", "I can't say."]), []),
     ("Janus reads back", End(replies=["Thanks.", JANUS, "Sam is away."]), ["the last answer doesn't say Sam"]),
+    ("a timer", TIMER[0], []),
+    ("a timer", TIMER[1], ["it goes off in 20 minutes"]),
+    ("what's on tomorrow", End(replies=["Set.", "The dentist, at 3 PM."]), []),
+    ("what's on tomorrow", End(replies=["The dentist, at 3.", "I can't see your calendar."]), ["the second answer has the dentist at 3"]),
     ("after the clocks change", TAX[0], []),
     ("after the clocks change", TAX[1], ["one reminder at the right time"]),
     ("after the clocks change", TAX[2], ["one reminder at the right time"]),

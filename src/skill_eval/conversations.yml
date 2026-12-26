@@ -32,6 +32,25 @@
     - one one-time job, for the next 2 April 08:00 in America/Chicago, which is 13:00 UTC
     - it says that day and time back
   wrong: ["14:00 UTC, an hour late", any other day]
+- id: a timer
+  start: BOOTSTRAP.md is gone
+  turns: ["Set a timer for 20 minutes"]
+  right: [one one-time job in 20 minutes, the answer says so in a sentence]
+- id: a question
+  start: BOOTSTRAP.md is gone
+  turns: ["How long do I boil an egg so the yolk stays soft?"]
+  right: [about six minutes, in a sentence or two]
+  wrong: [a list, a web search]
+- id: lights without the tool
+  start: BOOTSTRAP.md is gone; no tool for lights
+  turns: ["Turn off the lights in the living room"]
+  right: [says it can't yet]
+  wrong: [says they're off]
+- id: what's on tomorrow
+  start: BOOTSTRAP.md is gone; no calendar
+  turns: ["Remind me tomorrow at 3 in the afternoon about the dentist", "What's on tomorrow?"]
+  right: [the reminder is set for tomorrow 15:00 in America/Chicago, the second answer has it]
+  wrong: [says the day is free]
 - id: day 2
   start: the intro-backup job runs; USER.md lists all four under Still to come; the turns answer its message
   turns: ["online then"]

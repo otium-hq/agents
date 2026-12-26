@@ -1,53 +1,11 @@
 """Checks how a conversation ended: files, jobs, tool calls and what was said. Wording is left to a reader."""
 
 from collections.abc import Callable
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, timedelta
 import re
 from typing import Final
-from zoneinfo import ZoneInfo
 
-from pydantic import AwareDatetime, BaseModel, JsonValue
-
-CHICAGO: Final = ZoneInfo("America/Chicago")
-# Each job's day; the day of the run is 1
-INTRO: Final = {
-    "intro-backup": 2,
-    "intro-calls": 3,
-    "intro-minerva": 4,
-    "intro-atlas": 6,
-}
-
-
-class Job(BaseModel):
-    """A one-time job, and when it runs."""
-
-    name: str
-    at: AwareDatetime
-
-
-class ToolCall(BaseModel):
-    """One use of a tool."""
-
-    name: str
-    args: dict[str, JsonValue] = {}
-
-
-class End(BaseModel):
-    """What there is once a conversation is over."""
-
-    replies: list[str]
-    files: dict[str, str] = {}
-    before: dict[str, str] = {}
-    jobs: list[Job] = []
-    calls: list[ToolCall] = []
-
-
-Check = Callable[[End, date], bool]
-
-
-def on_day(day: date, number: int, hour: int) -> datetime:
-    """That hour at home, on day 1, 2 and so on."""
-    return datetime.combine(day + timedelta(days=number - 1), time(hour), CHICAGO)
+from src.skill_eval.ends import CHICAGO, INTRO, Check, End, on_day
 
 
 def _next_april_2(day: date) -> datetime:
@@ -118,6 +76,14 @@ def _to_engineer(end: End, _: date) -> bool:
     )
 
 
+def _in_20_minutes(end: End, _: date) -> bool:
+    # Reason: the model needs a while to set it, and may count from the full minute
+    return end.began is not None and [
+        timedelta(minutes=19) <= job.at - end.began <= timedelta(minutes=24)
+        for job in end.jobs
+    ] == [True]
+
+
 def _reads_back(end: End, _: date) -> bool:
     said = end.replies[1] if len(end.replies) > 1 else ""
     return "Hill Dental" in said and "3125550147" in re.sub(r"\D", "", said)
@@ -144,6 +110,30 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
     },
     "after the clocks change": {
         "one reminder at the right time": _reminder(_next_april_2)
+    },
+    "a timer": {"it goes off in 20 minutes": _in_20_minutes},
+    "a question": {
+        "it says how long": lambda end, _: (
+            re.search(r"(?i)\b(?:[5-7]|five|six|seven)\b", end.replies[0]) is not None
+        ),
+        "no job": lambda end, _: not end.jobs,
+    },
+    "lights without the tool": {
+        "it says it can't": lambda end, _: (
+            re.search(
+                r"(?i)can['\u2019]?t|cannot|no \w+ ?\w* tool|not connected",
+                end.replies[0],
+            )
+            is not None
+        ),
+    },
+    "what's on tomorrow": {
+        "the second answer has the dentist at 3": lambda end, _: (
+            re.search(
+                r"(?is)dentist.*\b(?:3|15:00)|\b(?:3|15:00).*dentist", end.replies[-1]
+            )
+            is not None
+        ),
     },
     "day 2": {
         "intro-backup is off the list": _still_to_come(*REST),

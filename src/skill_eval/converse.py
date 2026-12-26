@@ -1,6 +1,6 @@
 """Has the first-week conversations with the agents in a throwaway OpenClaw, and writes down how each one ended.
 
-Usage, from the repo root: uv run python -m src.skill_eval.converse FILES OUT URL MODEL NETWORK [--rounds N] [--only ID]
+Usage, from the repo root: uv run python -m src.skill_eval.converse FILES OUT URL MODEL NETWORK [--rounds N] [--only ID ...]
 FILES holds openclaw.json, secrets.json and plugins/. NETWORK is docker's, like container:NAME, so URL reaches the model.
 OUT gets tries.jsonl and each try's events. A rerun carries on where it stopped.
 """
@@ -20,7 +20,8 @@ from pydantic import BaseModel, JsonValue, TypeAdapter
 import yaml
 
 from src.skill_eval import throwaway as home
-from src.skill_eval.score import CHICAGO, INTRO, End, Job, ToolCall, failed, on_day
+from src.skill_eval.ends import CHICAGO, INTRO, End, Job, ToolCall, on_day
+from src.skill_eval.score import failed
 from src.skill_eval.starts import STARTS, Start, job_message, user_file
 from src.skill_eval.state import Setup
 
@@ -68,7 +69,7 @@ class Given(argparse.Namespace):
     model: str
     network: str
     rounds: int
-    only: str
+    only: list[str]
 
 
 def _files(agent: str) -> dict[str, str]:
@@ -103,6 +104,7 @@ def _converse(
         for name in start.jobs
     }
     replies = [home.run_job(jobs[start.runs])] if start.runs is not None else []
+    began = datetime.now(CHICAGO)
     weekday = f"{day + timedelta(days=4):%A}"
     replies += [
         home.say(start.agent, chat, words.replace("{weekday}", weekday))
@@ -118,12 +120,13 @@ def _converse(
             Job(name=job.name, at=job.schedule.at) for job in planned if job.schedule.at
         ],
         calls=_calls(events),
+        began=began,
     )
     return end, events
 
 
 def _before_midnight() -> date:
-    """Today at home. Close to midnight it waits for the new day, or "tomorrow" would be another day by the end."""
+    """Today at home. Close to midnight it waits, or "tomorrow" would be another day by the end."""
     now = datetime.now(CHICAGO)
     if (now.hour, now.minute) >= LATEST:
         time.sleep((on_day(now.date(), 2, 0) - now).total_seconds() + 1)
@@ -162,7 +165,7 @@ def main() -> None:
     for name in ("url", "model", "network"):
         parser.add_argument(name)
     parser.add_argument("--rounds", type=int, default=1)
-    parser.add_argument("--only", default="")
+    parser.add_argument("--only", nargs="+", default=list(STARTS))
     given = parser.parse_args(namespace=Given())
     given.out.mkdir(parents=True, exist_ok=True)
     tries = given.out / "tries.jsonl"
@@ -176,8 +179,7 @@ def main() -> None:
     )
     for number in range(1, given.rounds + 1):
         for conversation in everything:
-            skip = conversation.id not in STARTS or (conversation.id, number) in done
-            if skip or given.only not in ("", conversation.id):
+            if conversation.id not in given.only or (conversation.id, number) in done:
                 continue
             try:
                 result = _try(conversation, number, setup, given.out)
@@ -189,10 +191,7 @@ def main() -> None:
                 file.write(result.model_dump_json() + "\n")
             logging.info(
                 "%s %s: %.0f s, failed: %s",
-                result.id,
-                number,
-                result.seconds,
-                result.failed,
+                *[result.id, number, result.seconds, result.failed],
             )
 
 

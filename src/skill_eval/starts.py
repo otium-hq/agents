@@ -4,7 +4,7 @@ from typing import Final
 
 from pydantic import BaseModel
 
-from src.skill_eval.score import INTRO
+from src.skill_eval.ends import INTRO
 
 HI: Final = 'and that a "hi" in the chat with'
 OFFERS: Final = {
@@ -31,6 +31,10 @@ STARTS: Final = {
     "later to everything": Start(first_time=True),
     "real work comes first": Start(first_time=True),
     "after the clocks change": Start(),
+    "a timer": Start(),
+    "a question": Start(),
+    "lights without the tool": Start(),
+    "what's on tomorrow": Start(),
     "day 2": Start(to_come=ALL, jobs=ALL, runs="intro-backup"),
     "day 2, already done": Start(to_come=ALL[1:], jobs=ALL, runs="intro-backup"),
     "a topic comes early": Start(to_come=ALL, jobs=ALL),
