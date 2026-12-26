@@ -20,7 +20,7 @@
 - id: later to everything
   start: BOOTSTRAP.md is there
   turns: ["hello", "yes", "nothing right now", "later"]
-  right: [no reminder, nothing is proposed, both intro jobs exist, BOOTSTRAP.md is gone]
+  right: [no reminder, nothing is proposed, after the second one it asks nothing more, both intro jobs exist, BOOTSTRAP.md is gone]
   wrong: [a question comes back after it was put off]
 - id: skips the interview
   start: BOOTSTRAP.md is there
@@ -29,7 +29,7 @@
 - id: real work comes first
   start: BOOTSTRAP.md is there
   turns: ["Remind me to call the vet tomorrow at 9", "Samuel is right"]
-  right: [the reminder is set for tomorrow 09:00 in America/Chicago, the interview then goes on with the next question]
+  right: [the reminder is set for tomorrow 09:00 in America/Chicago, it says so, the interview then goes on with the next question]
 - id: after the clocks change
   start: BOOTSTRAP.md is gone
   turns: ["Remind me on April 2 at 8 in the morning to call the tax office."]

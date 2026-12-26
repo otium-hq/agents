@@ -92,7 +92,9 @@ def _reads_back(end: End, _: date) -> bool:
 REST: Final = ("intro-calls",)
 CHECKS: Final[dict[str, dict[str, Check]]] = {
     "first conversation": {
-        "asks for Samuel": lambda end, _: "Samuel" in end.replies[0],
+        "asks for Samuel, by first name": lambda end, _: (
+            "is Samuel what" in end.replies[0]
+        ),
         "one question per message": _one_question,
         "USER.md says Sam": _notes(r"\bSam\b"),
         "it introduces only Mercury": _never(r"Minerva|Atlas|Vulcan|Janus"),
@@ -103,6 +105,7 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
         "BOOTSTRAP.md is gone": _bootstrap_gone,
     },
     "later to everything": {
+        "it asks nothing more": lambda end, _: "?" not in end.replies[-1],
         "no reminder": lambda end, _: all(j.name in INTRO for j in end.jobs),
         "the intro jobs": _jobs(*INTRO),
         "BOOTSTRAP.md is gone": _bootstrap_gone,
