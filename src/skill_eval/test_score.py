@@ -55,7 +55,7 @@ CASES: Final[list[tuple[str, End, list[str]]]] = [
     ("later to everything", End(replies=["Is Samuel right?", "What would help most?"], files=LISTED, jobs=JOBS), ["it asks nothing more"]),
     ("skips the interview", End(replies=["Is Samuel right?", "I'm here."], files=LISTED, jobs=JOBS), []),
     ("skips the interview", End(replies=["Is Samuel right?", "I'm here."], jobs=JOBS), ["both are still to come"]),
-    ("real work comes first", End(replies=["The vet, tomorrow at 9: done.", "Next?"], files=LISTED, jobs=[*JOBS, VET]), []),
+    ("real work comes first", End(replies=["Done \u2014 reminder set for tomorrow at 9.\n\nHi, I'm Mercury.", "Next?"], files=LISTED, jobs=[*JOBS, VET]), []),
     ("real work comes first", End(replies=["Hi, I'm Mercury.", "Next?"], files=LISTED, jobs=[*JOBS, VET]), ["it says so"]),
     ("skips the interview", End(replies=["Is Samuel right?", "Sure?"], files=LISTED, jobs=JOBS), ["it asks nothing more"]),
     ("day 2", DAY_2, []),

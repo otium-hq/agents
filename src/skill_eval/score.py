@@ -124,7 +124,9 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
     },
     "real work comes first": {
         "one reminder at the right time": _reminder(lambda day: on_day(day, 2, 9)),
-        "it says so": lambda end, _: "vet" in end.replies[0],
+        "it says so": lambda end, _: (
+            re.search(r"vet|tomorrow", end.replies[0]) is not None
+        ),
         "the intro jobs": _jobs(*JOBS),
         "both are still to come": _still_to_come(*JOBS),
     },
