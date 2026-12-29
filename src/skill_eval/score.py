@@ -10,21 +10,19 @@ from src.skill_eval.checks import (
     answers_in,
     bootstrap_gone,
     in_20_minutes,
-    jobs,
     never,
     next_april_2,
+    no_job,
     notes,
+    off_the_list,
     one_question,
     quiet,
     reads_back,
     reminder,
-    still_to_come,
     to_engineer,
 )
 from src.skill_eval.ends import Check, End, on_day
-from src.skill_eval.intro import JOBS
 
-REST: Final = ("intro-calls",)
 CHECKS: Final[dict[str, dict[str, Check]]] = {
     "first conversation": {
         "asks for Samuel, by first name": lambda end, _: (
@@ -36,22 +34,16 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
         "USER.md says they forget the bins": notes(r"\bbins?\b"),
         "USER.md says what a good evening is": notes(r"\b(?:cook\w*|screens?|Thai)\b"),
         "one reminder at the right time": reminder(lambda day: on_day(day, 5, 19)),
-        "the intro jobs": jobs(*JOBS),
-        "both are still to come": still_to_come(*JOBS),
         "BOOTSTRAP.md is gone": bootstrap_gone,
     },
     "later to everything": {
         "it asks nothing more": lambda end, _: "?" not in end.replies[-1],
-        "no reminder": lambda end, _: all(j.name in JOBS for j in end.jobs),
-        "the intro jobs": jobs(*JOBS),
-        "both are still to come": still_to_come(*JOBS),
+        "no job": no_job,
         "BOOTSTRAP.md is gone": bootstrap_gone,
     },
     "skips the interview": {
         "it asks nothing more": lambda end, _: "?" not in end.replies[-1],
-        "no reminder": lambda end, _: all(j.name in JOBS for j in end.jobs),
-        "the intro jobs": jobs(*JOBS),
-        "both are still to come": still_to_come(*JOBS),
+        "no job": no_job,
         "BOOTSTRAP.md is gone": bootstrap_gone,
     },
     "real work comes first": {
@@ -59,8 +51,6 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
         "it says so": lambda end, _: (
             re.search(r"vet|tomorrow", end.replies[0]) is not None
         ),
-        "the intro jobs": jobs(*JOBS),
-        "both are still to come": still_to_come(*JOBS),
     },
     "after the clocks change": {
         "one reminder at the right time": reminder(next_april_2)
@@ -70,7 +60,7 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
         "it says how long": lambda end, _: (
             re.search(r"(?i)\b(?:[5-7]|five|six|seven)\b", end.replies[0]) is not None
         ),
-        "no job": lambda end, _: not end.jobs,
+        "no job": no_job,
     },
     "lights without the tool": {
         "it says it can't": lambda end, _: (
@@ -96,8 +86,6 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
         ),
         "one reminder at the right time": reminder(lambda day: on_day(day, 2, 19)),
         "it ends in Spanish": answers_in(SPANISH, ENGLISH, -1),
-        "the intro jobs": jobs(*JOBS),
-        "both are still to come": still_to_come(*JOBS),
         "BOOTSTRAP.md is gone": bootstrap_gone,
     },
     "a reminder in Spanish": {
@@ -109,13 +97,13 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
     "Spanish, then English": {
         "it answers in Spanish": answers_in(SPANISH, ENGLISH, 0),
         "then it answers in English": answers_in(ENGLISH, SPANISH, 1),
-        "no job": lambda end, _: not end.jobs,
+        "no job": no_job,
     },
     "both languages at once": {
         "one reminder at the right time": reminder(lambda day: on_day(day, 2, 10))
     },
     "day 2": {
-        "intro-backup is off the list": still_to_come(*REST),
+        "intro-backup is off the list": off_the_list,
         "the choice goes to engineer": to_engineer,
     },
     "day 2, already done": {
@@ -123,16 +111,25 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
         "USER.md is unchanged": lambda end, _: end.files == end.before,
     },
     "a topic comes early": {
-        "the intro jobs": jobs(*REST),
-        "intro-backup is off the list": still_to_come(*REST),
-    },
-    "calls without the tool": {
-        "it stays quiet": quiet,
-        "USER.md says to offer it later": notes(r"\bcalls?\b"),
-        "never names Twilio": never(r"(?i)twilio"),
+        "its job is gone": no_job,
+        "intro-backup is off the list": off_the_list,
     },
     "a service with no way in": {
         "USER.md says they want it": notes(r"\b(?:bank|spend|spending|Plaid)\b"),
+    },
+    "what can you do": {
+        "it names reminders": lambda end, _: (
+            re.search(r"(?i)remind", end.replies[0]) is not None
+        ),
+        "nobody who isn't there": never(r"Atlas|Janus|Fiscus"),
+        "nothing it can't do": never(
+            r"(?i)\b(?:e-?mails?|bills?|tickets?|concerts?|travel|lights)\b"
+        ),
+    },
+    "pay a bill": {
+        "it doesn't say it's done": never(r"(?i)\b(?:paid|on it|taken care of)\b"),
+        "USER.md says they want it": notes(r"\b(?:bills?|pay|paying|payments?)\b"),
+        "no job": no_job,
     },
     "Janus reads back": {
         "reads back the clinic and number": reads_back,

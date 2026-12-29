@@ -12,8 +12,11 @@ from pydantic import BaseModel
 STATE: Final = "home/node/.openclaw"
 REPO: Final = Path(__file__).parents[2]
 OUR_WORDS: Final = {"AGENTS.md", "SOUL.md", "SKILL.md"}
-# Skills and tools a new home doesn't have, as homecloud's server/agents.nix says
-NO_SKILL: Final = {"calendar", "concerts", "phone", "phone-errand", "wger"}
+# Agents, skills and tools a home doesn't have yet, as homecloud's server/agents.nix says
+NO_AGENT: Final = {"body", "finance", "frontdesk"}
+NO_SKILL: Final = {
+    "calendar", "concerts", "design", "laptop", "paid-services", "phone", "phone-errand", "wger",
+}  # fmt: skip
 NO_TOOL: Final = ["github_read", "github_search"]
 
 

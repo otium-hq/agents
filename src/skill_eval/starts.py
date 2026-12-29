@@ -18,7 +18,8 @@ class Start(BaseModel):
 
 
 ALL: Final = list(JOBS)
-FIRST: Final = Start(first_time=True, to_come=ALL, jobs=ALL)
+# Reason: no home plans an offer yet, see server/agents.nix in homecloud
+FIRST: Final = Start(first_time=True)
 STARTS: Final = {
     "first conversation": FIRST,
     "later to everything": FIRST,
@@ -34,10 +35,11 @@ STARTS: Final = {
     "Spanish, then English": Start(),
     "both languages at once": Start(),
     "day 2": Start(to_come=ALL, jobs=ALL, runs="intro-backup"),
-    "day 2, already done": Start(to_come=ALL[1:], jobs=ALL, runs="intro-backup"),
+    "day 2, already done": Start(jobs=ALL, runs="intro-backup"),
     "a topic comes early": Start(to_come=ALL, jobs=ALL),
-    "calls without the tool": Start(to_come=ALL[1:], jobs=ALL[1:], runs="intro-calls"),
     "a service with no way in": Start(),
+    "what can you do": Start(),
+    "pay a bill": Start(),
     "Janus reads back": Start(agent="frontdesk"),
 }
 

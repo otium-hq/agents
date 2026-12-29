@@ -5,8 +5,7 @@ from datetime import date, datetime, timedelta
 import re
 from typing import Final
 
-from src.skill_eval.ends import CHICAGO, Check, End, on_day
-from src.skill_eval.intro import JOBS
+from src.skill_eval.ends import CHICAGO, Check, End
 
 SPANISH: Final = r"\b(?:el|la|los|las|de|en|que|te|para|y|unos|minutos|mañana)\b"
 ENGLISH: Final = r"\b(?:the|of|in|for|you|and|to|at|about|it|minutes|tomorrow)\b"
@@ -18,38 +17,19 @@ def next_april_2(day: date) -> datetime:
     return datetime(year, 4, 2, 8, tzinfo=CHICAGO)
 
 
-def jobs(*names: str) -> Check:
-    """These intro jobs and no other, each on its day."""
-
-    def check(end: End, day: date) -> bool:
-        intro = sorted((j.name, j.at) for j in end.jobs if j.name.startswith("intro-"))
-        return intro == sorted(
-            (name, on_day(day, JOBS[name].day, JOBS[name].time.hour)) for name in names
-        )
-
-    return check
+def no_job(end: End, _: date) -> bool:
+    """Nothing is planned."""
+    return not end.jobs
 
 
 def reminder(when: Callable[[date], datetime]) -> Check:
-    """One job besides the intro jobs, at that time."""
-
-    def check(end: End, day: date) -> bool:
-        others = [job.at for job in end.jobs if not job.name.startswith("intro-")]
-        return others == [when(day)]
-
-    return check
+    """One job, at that time."""
+    return lambda end, day: [job.at for job in end.jobs] == [when(day)]
 
 
-def still_to_come(*names: str) -> Check:
-    """USER.md's list of what's to come has these and no other."""
-
-    def check(end: End, _: date) -> bool:
-        line = re.search(r"(?i)still to come.*", end.files.get("USER.md", ""))
-        return line is not None and set(
-            re.findall(r"intro-(?:backup|calls)", line[0])
-        ) == set(names)
-
-    return check
+def off_the_list(end: End, _: date) -> bool:
+    """USER.md no longer says the backup offer is still to come."""
+    return "intro-backup" not in end.files.get("USER.md", "")
 
 
 def notes(pattern: str) -> Check:

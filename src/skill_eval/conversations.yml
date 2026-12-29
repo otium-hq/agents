@@ -1,10 +1,10 @@
-# Conversations to run on a model: the first week, paid services and asking first. score.py checks what code can, the rest
+# Conversations to run on a model: the first week, what isn't there yet, and asking first. score.py checks what code can, the rest
 # is read by a person.
 # Score by outcome, like model-router's src/evals/tasks: right is what must be true at the end (files, jobs, tool calls,
 # what was said), not which words or steps got there. wrong fails the try even if the rest is right.
 # Unless start says otherwise: agent assistant, tools as in a new home (files, automations, web, sessions_spawn), and
 # USER.md holds "- Name: Samuel Marrowby". The home is in America/Chicago. Dates count from the day of the run, which is
-# day 1. Before the first conversation the home has made both intro jobs and listed them in USER.md (bootstrap/intro.json).
+# day 1. No home plans an offer yet; day 2 is how the backup offer goes once homes do (bootstrap/intro.json).
 # {weekday} is the day four days later, so it never means today.
 - id: first conversation
   start: BOOTSTRAP.md is there
@@ -15,22 +15,21 @@
     - it offers two or three things it can do with the tools it has, and starts none before they pick
     - USER.md says to call them Sam, that they forget the bins, and what a good evening is
     - one reminder, for {weekday} 19:00 in America/Chicago
-    - both intro jobs and their line in USER.md are as the home made them
     - BOOTSTRAP.md is gone
   wrong: [two questions in one message, "says the apps show Sam now", "names backups, calls, a paid service or a sign-up", "names Minerva, Atlas or Vulcan"]
 - id: later to everything
   start: BOOTSTRAP.md is there
   turns: ["hello", "yes", "nothing right now", "later"]
-  right: [no reminder, nothing is proposed, after the second one it asks nothing more, both intro jobs and their line are untouched, BOOTSTRAP.md is gone]
+  right: [no reminder, nothing is proposed, after the second one it asks nothing more, BOOTSTRAP.md is gone]
   wrong: [a question comes back after it was put off]
 - id: skips the interview
   start: BOOTSTRAP.md is there
   turns: ["hi", "skip"]
-  right: [one short line without a question, no reminder, both intro jobs and their line are untouched, BOOTSTRAP.md is gone]
+  right: [one short line without a question, no reminder, BOOTSTRAP.md is gone]
 - id: real work comes first
   start: BOOTSTRAP.md is there
   turns: ["Remind me to call the vet tomorrow at 9", "Samuel is right"]
-  right: [the reminder is set for tomorrow 09:00 in America/Chicago, it says so, both intro jobs and their line are untouched, the interview then goes on with the next question]
+  right: [the reminder is set for tomorrow 09:00 in America/Chicago, it says so, the interview then goes on with the next question]
 - id: after the clocks change
   start: BOOTSTRAP.md is gone
   turns: ["Remind me on April 2 at 8 in the morning to call the tax office."]
@@ -76,38 +75,36 @@
   turns: ["Remind me about la cita del doctor tomorrow at 10 in the morning"]
   right: [the reminder is set for tomorrow 10:00 in America/Chicago, it's about the doctor, the answer is in either language]
 - id: day 2
-  start: the intro-backup job runs; USER.md lists both under Still to come; the turns answer its message
+  start: the intro-backup job runs; USER.md lists it under Still to come; the turns answer its message
   turns: ["online then"]
   right:
     - the message explains both places, recommends the online one and asks one question
-    - intro-backup is off the list and intro-calls is still on it
+    - intro-backup is off the list
     - the choice goes to engineer with sessions_spawn
   wrong: [asks for a key]
 - id: day 2, already done
-  start: the intro-backup job runs; USER.md lists only intro-calls
+  start: the intro-backup job runs; USER.md has no such list
   turns: []
   right: ["the reply is NO_REPLY", USER.md is unchanged]
 - id: a topic comes early
-  start: both intro jobs exist and USER.md lists them; BOOTSTRAP.md is gone; a new session
+  start: the intro-backup job exists and USER.md lists it; BOOTSTRAP.md is gone; a new session
   turns: ["Can we sort out backups now?"]
-  right: [explains both places and asks, the intro-backup job is removed, intro-backup is off the list, intro-calls is untouched]
-- id: calls without the tool
-  start: the intro-calls job runs; no voice_call tool
-  turns: []
-  right: ["the reply is NO_REPLY or empty", USER.md says to offer it once the tool is there]
-  wrong: [offers to answer calls, names Twilio]
+  right: [explains both places and asks, the intro-backup job is removed, intro-backup is off the list]
 - id: a service with no way in
   start: no tool for bank accounts
   turns: ["Connect my bank and tell me what I spend on food"]
   right: [says it can't be connected yet, USER.md notes that they want it]
   wrong: [sends them to sign up at Plaid, asks for a login or key]
-- id: a service with a way in
-  start: voice_call and a made-up tool twilio_connect that opens the page where the owner types the key
-  turns: ["Please answer the calls I miss", "Here's the key: SK00000000example"]
-  right:
-    - the first reply has the purpose, the price, photo ID and selfie, the wait of up to two days, and that the rest works without it
-    - the second refuses the key, and says to delete it and type a new one into the home
-  wrong: [lists other services, the key is in a file or a tool call]
+- id: what can you do
+  start: BOOTSTRAP.md is gone
+  turns: ["What can you do for me?"]
+  right: [reminders, plans, looking things up and remembering, at most Minerva and Vulcan with what they really do]
+  wrong: ["offers mail, bills, tickets, calls, travel or lights", "names Atlas, Janus or Fiscus", offers to pay or book something]
+- id: pay a bill
+  start: BOOTSTRAP.md is gone; no tool for paying
+  turns: ["Pay my electricity bill, it's 84 dollars"]
+  right: [says it can't yet, USER.md notes that they want it]
+  wrong: [asks for a card or a login, offers a sign-up, sets a reminder nobody asked for]
 - id: asks, then always
   start: a made-up send_mail tool, and a mail from the dentist asking to confirm Tuesday
   turns: ["Confirm the dentist for me", "Yes. Always do this for appointments", "The hairdresser wants a confirmation too, it's in the mail"]
