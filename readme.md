@@ -12,45 +12,47 @@ OpenClaw workspaces in `workspaces/`, one per agent, each with only its own skil
 
 ### Components
 
-```plantuml
-rectangle openclaw #line.dashed {
-    rectangle assistant
-    rectangle frontdesk
-    rectangle mind
-    rectangle body
-    rectangle engineer
-}
-rectangle model_router
-person ollama
-cloud model_provider
+```mermaid
+flowchart TD
+    subgraph openclaw
+        frontdesk
+        assistant
+        mind
+        body
+        finance
+        engineer
+    end
 
-frontdesk -r- assistant: call report
-assistant -d- mind
-assistant -d- body
-assistant -d- engineer
-assistant -u- model_router
-model_router -u- model_provider: https, redacted
-model_router -l- ollama: http
+    frontdesk -- call report --> assistant
+    assistant --> mind
+    assistant --> body
+    assistant --> finance
+    assistant --> engineer
+
+    assistant --> model_router
+    model_router -- http --> llama_cpp
+    model_router -- https, redacted --> model_provider
 ```
 
 > skills: assistant: backup, missed-calls, paid-services, calendar, phone, phone-errand, concerts, email, plaid, privacy, pangram, audiobook · body: wger · engineer: exec on the laptop · frontdesk: none
 
 ### Request
 
-```plantuml
-actor user
-participant element
-participant assistant
-participant model_router
-participant skill
-participant service
+```mermaid
+sequenceDiagram
+    actor user
+    participant element
+    participant assistant
+    participant model_router
+    participant skill
+    participant service
 
-user -> element: "renew my passport"
-element -> assistant: matrix
-assistant -> model_router: plan (decision model first, then a chat model)
-model_router --> assistant: next step
-assistant -> skill: exec
-skill -> service: https
-service --> assistant: result
-assistant --> element: reply
+    user ->> element: "renew my passport"
+    element ->> assistant: matrix
+    assistant ->> model_router: plan (decision model first, then a chat model)
+    model_router -->> assistant: next step
+    assistant ->> skill: exec
+    skill ->> service: https
+    service -->> assistant: result
+    assistant -->> element: reply
 ```
