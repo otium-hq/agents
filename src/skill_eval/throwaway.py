@@ -90,6 +90,11 @@ def _call(method: str, params: dict[str, JsonValue]) -> str:
 def throwaway(setup: Setup, user: str, first_time: bool) -> Generator[None]:
     """OpenClaw, ready to talk. user is USER.md; first_time puts the first conversation's text there."""
     options = ["--name", NAME, "--network", setup.network, "-e", "TZ=America/Chicago"]
+    if setup.proxy:
+        # Reason: the model isn't the web, so it's reached directly
+        names = ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy")
+        options += [part for name in names for part in ("-e", f"{name}={setup.proxy}")]
+        options += ["-e", "NO_PROXY=127.0.0.1", "-e", "no_proxy=127.0.0.1"]
     plugins = f"{(setup.files / 'plugins').resolve()}:/plugins:ro"
     docker("rm", "-f", "-v", NAME)  # from a run the power cut short
     docker("create", *options, "-v", plugins, IMAGE, "node", "dist/index.js", "gateway")
