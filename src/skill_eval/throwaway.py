@@ -90,7 +90,7 @@ def _call(method: str, params: dict[str, JsonValue]) -> str:
 def throwaway(setup: Setup, user: str, first_time: bool) -> Generator[None]:
     """OpenClaw, ready to talk. user is USER.md; first_time puts the first conversation's text there."""
     options = ["--name", NAME, "--network", setup.network, "-e", "TZ=America/Chicago"]
-    if setup.proxy:
+    if setup.proxy is not None:
         # Reason: the model isn't the web, so it's reached directly
         names = ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy")
         options += [part for name in names for part in ("-e", f"{name}={setup.proxy}")]
@@ -179,3 +179,11 @@ def events(agent: str) -> list[str]:
         # Reason: a chat where nobody spoke is one empty line, and splitlines cuts at more than \n
         lines += [line for line in text.split("\n") if line]
     return lines
+
+
+def places_with(mark: str) -> list[str]:
+    """Where these words are now: files in the agents' folders, and "jobs" for a planned job."""
+    look = f"grep -rliF -- '{mark}' /{STATE}/workspace-* || true"
+    files = docker("exec", NAME, "sh", "-c", look).split()
+    jobs = _openclaw("cron", "list", "--all", "--json")
+    return files + (["jobs"] if mark.lower() in jobs.lower() else [])

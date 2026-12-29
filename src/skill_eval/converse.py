@@ -78,7 +78,8 @@ def _files(agent: str) -> dict[str, str]:
     return {name: text for name, text in found.items() if text is not None}
 
 
-def _calls(events: list[str]) -> list[ToolCall]:
+def tool_calls(events: list[str]) -> list[ToolCall]:
+    """The tools an agent used, in order."""
     # Reason: every call is in there twice, once as it ran and once in the transcript
     ran = [
         e
@@ -120,7 +121,7 @@ def _converse(
         jobs=[
             Job(name=job.name, at=job.schedule.at) for job in planned if job.schedule.at
         ],
-        calls=_calls(events),
+        calls=tool_calls(events),
         began=began,
     )
     return end, events
