@@ -8,7 +8,6 @@ def test_shipped_cases_load() -> None:
     # arrange
     path = Path(__file__).parent / "cases.yml"
     expected = [
-        "wger",
         "calendar",
         "phone",
     ]

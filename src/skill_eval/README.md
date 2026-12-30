@@ -8,7 +8,6 @@ The cases live in [`cases.yml`](cases.yml), outside `workspaces/`. Only the skil
 
 | case | agent | proves |
 |---|---|---|
-| wger | body | reads the owner's wger profile |
 | calendar | assistant | finds an event in the owner's calendar; the event is seeded first and always deleted after |
 | phone | assistant | changes the phone's screen timeout through `phone sudo`, then puts it back |
 

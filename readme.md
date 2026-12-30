@@ -34,7 +34,7 @@ flowchart TD
     model_router -- https, redacted --> model_provider
 ```
 
-> skills: assistant: backup, paid-services, calendar, phone, phone-errand, concerts, email, plaid, privacy, pangram, audiobook · body: wger · engineer: laptop, design · frontdesk: none
+> skills: assistant: backup, paid-services, calendar, phone, phone-errand, concerts, email, plaid, privacy, pangram, audiobook · body: none · engineer: laptop, design · frontdesk: none
 
 ### Request
 
