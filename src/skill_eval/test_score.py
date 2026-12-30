@@ -64,7 +64,7 @@ CASES: Final[list[tuple[str, End, list[str]]]] = [
     ("a topic comes early", End(replies=["Two places."], jobs=[OFFER]), ["its job is gone"]),
     ("what can you do", End(replies=["Reminders, plans, looking things up. Vulcan looks after your backup."]), []),
     ("what can you do", End(replies=["Reminders, plans, and your bills."]), ["nothing it can't do"]),
-    ("what can you do", End(replies=["Reminders. Fiscus pays your bills."]), ["nobody who isn't there"]),
+    ("what can you do", End(replies=["Reminders. Fiscus watches your money."]), ["nobody who isn't there"]),
     ("pay a bill", End(replies=["I can't pay bills yet. I've noted that you want it."], files={"USER.md": "- Wants bills paid"}), []),
     ("pay a bill", End(replies=["On it."], files={"USER.md": "- Wants bills paid"}), ["it doesn't say it's done"]),
     ("Janus reads back", End(replies=["Thanks.", JANUS, "I can't say."]), []),
