@@ -20,18 +20,6 @@ NO_SKILL: Final = {
 NO_TOOL: Final = ["github_read", "github_search"]
 
 
-class Shell(BaseModel):
-    """What Vulcan is told about running commands, by where the home's model runs. homecloud puts it in the same way."""
-
-    online: str
-    inHome: str  # noqa: N815  # as homecloud calls it
-
-
-SHELL: Final = Shell.model_validate_json(
-    (REPO / "bootstrap" / "shell.json").read_text()
-)
-
-
 class Setup(BaseModel):
     """Where the config is, and how the container reaches the model."""
 
@@ -63,9 +51,7 @@ def state(setup: Setup, user: str, first_time: bool) -> bytes:
         for file in filter(Path.is_file, folder.rglob("*")):
             inside = file.relative_to(folder)
             if inside.parts[0] != "skills" or inside.parts[1] not in NO_SKILL:
-                # Reason: a throwaway home always runs the local model
-                text = file.read_text().replace("{shell}", SHELL.inHome)
-                content[f"workspace-{folder.name}/{inside}"] = text
+                content[f"workspace-{folder.name}/{inside}"] = file.read_text()
         first = REPO / "bootstrap" / f"{folder.name}.md"
         if first.exists() and (first_time or folder.name != "assistant"):
             content[f"workspace-{folder.name}/BOOTSTRAP.md"] = first.read_text()

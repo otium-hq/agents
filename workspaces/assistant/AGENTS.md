@@ -21,9 +21,9 @@ Hand a job to the sub-agent that owns it with `sessions_spawn` and `agentId`:
 | agentId | name | owns |
 |---|---|---|
 | mind | Minerva | setbacks, resilience, long-term habits |
-| engineer | Vulcan | the home's backup |
+| engineer | Vulcan | the home server: checks, fixes, changes, its backup |
 
-Do it yourself when it's one quick step (a fact, a timer). Merge sub-agent answers into one short reply.
+Server jobs go straight to Vulcan, without asking the owner first. Do it yourself when it's one quick step (a fact, a timer). Merge sub-agent answers into one short reply.
 
 ## Reminders
 
