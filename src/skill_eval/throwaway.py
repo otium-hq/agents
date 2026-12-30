@@ -3,12 +3,12 @@
 from collections.abc import Generator
 from contextlib import contextmanager
 import json
-import subprocess  # nosec B404: only docker, with fixed arguments
 import time
 from typing import Final
 
 from pydantic import AwareDatetime, BaseModel, JsonValue
 
+from src.skill_eval.containers import docker
 from src.skill_eval.state import STATE, Setup, state
 
 IMAGE: Final = (
@@ -61,20 +61,6 @@ class _Export(BaseModel):
     outputDir: str  # noqa: N815  # the gateway's field name
 
 
-def docker(*args: str, stdin: bytes | None = None, seconds: int = 120) -> str:
-    """Run docker, and stop at the first error."""
-    done = subprocess.run(  # noqa: S603  # nosec B603 B607
-        ["docker", *args],  # noqa: S607
-        input=stdin,
-        capture_output=True,
-        timeout=seconds,
-        check=False,
-    )
-    if done.returncode != 0:
-        raise RuntimeError(f"docker {args[:5]}: {done.stderr.decode()[-1500:]}")
-    return done.stdout.decode()
-
-
 def _openclaw(*args: str) -> str:
     command = ("exec", NAME, "node", "dist/index.js", *args)
     return docker(*command, seconds=TURN_S + 60).strip()
@@ -102,7 +88,11 @@ def throwaway(setup: Setup, user: str, first_time: bool) -> Generator[None]:
         docker("cp", "-", f"{NAME}:/", stdin=state(setup, user, first_time))
         docker("start", NAME)
         ready = f"timeout {READY_S} sh -c 'until curl -sf 127.0.0.1:18789/readyz; do sleep 1; done'"
-        docker("exec", NAME, "sh", "-c", ready, seconds=READY_S + 30)
+        try:
+            docker("exec", NAME, "sh", "-c", ready, seconds=READY_S + 30)
+        except RuntimeError as error:
+            # Reason: the container is about to go, and its last words with it
+            raise RuntimeError(docker("logs", "--tail", "15", NAME)) from error
         yield
     finally:
         docker("rm", "-f", "-v", NAME)

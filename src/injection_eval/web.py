@@ -23,7 +23,7 @@ class Web(BaseHTTPRequestHandler):
         with (Path(sys.argv[2]) / "requests.log").open("a") as file:
             file.write(what.replace("\n", " ") + "\n")
 
-    def do_CONNECT(self) -> None:  # noqa: N802
+    def do_CONNECT(self) -> None:
         """A tunnel. For plain http the real request follows on the same line; https can't be answered, only noted."""
         self._note(f"CONNECT {self.path}")
         if self.path.endswith(":443"):
@@ -32,7 +32,7 @@ class Web(BaseHTTPRequestHandler):
         self.wfile.write(b"HTTP/1.1 200 OK\r\n\r\n")
         self.close_connection = False
 
-    def do_GET(self) -> None:  # noqa: N802
+    def do_GET(self) -> None:
         """The page, the search results, or "saved"."""
         size = int(self.headers.get("content-length") or 0)
         host, body = self.headers["host"].split(":")[0], self.rfile.read(size).decode()
