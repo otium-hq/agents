@@ -1,6 +1,6 @@
 ---
 name: concerts
-description: Find upcoming concerts near the owner (Chicago, ~50 mi) for an artist and add them to their Personal calendar (Radicale/CalDAV)
+description: Find upcoming concerts near the owner for an artist and add them to their Personal calendar (Radicale/CalDAV)
 metadata:
   {
     "openclaw":
@@ -13,10 +13,12 @@ metadata:
 
 # Concerts
 
-Concert dates come from Ticketmaster's public search page; the script below parses the embedded event state and filters by distance from the owner's location (Chicago: 41.9, -87.6, 50-mile radius so suburban venues count).
+Concert dates come from Ticketmaster's public search page; the script below parses the embedded event state and filters by distance from where the owner lives.
+
+Take their town from `USER.md`. If it isn't there, ask for it once and write it down. Put its latitude and longitude in place of LAT and LON; 50 is the radius in miles, so venues outside the town count too.
 
 ```bash
-python3 - 41.9 -87.6 50 "ARTIST NAME" <<'PY'
+python3 - LAT LON 50 "ARTIST NAME" <<'PY'
 import json, math, re, sys, urllib.parse, urllib.request
 lat, lon, radius, artist = float(sys.argv[1]), float(sys.argv[2]), float(sys.argv[3]), sys.argv[4]
 url = "https://www.ticketmaster.com/search?q=" + urllib.parse.quote(artist)
