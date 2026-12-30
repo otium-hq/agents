@@ -12,8 +12,11 @@ from pydantic import BaseModel
 STATE: Final = "home/node/.openclaw"
 REPO: Final = Path(__file__).parents[2]
 OUR_WORDS: Final = {"AGENTS.md", "SOUL.md", "SKILL.md"}
-# Skills and tools a new home doesn't have, as homecloud's server/agents.nix says
-NO_SKILL: Final = {"calendar", "concerts", "phone", "phone-errand", "wger"}
+# Agents, skills and tools a home doesn't have yet, as homecloud's server/agents.nix says
+NO_AGENT: Final = {"finance", "frontdesk"}
+NO_SKILL: Final = {
+    "calendar", "concerts", "design", "laptop", "paid-services", "phone", "phone-errand",
+}  # fmt: skip
 NO_TOOL: Final = ["github_read", "github_search"]
 
 
@@ -37,8 +40,8 @@ def _config(setup: Setup) -> str:
     return json.dumps(config)
 
 
-def state(setup: Setup, user: str, first_time: bool) -> bytes:
-    """The whole folder as a tar. user is USER.md; first_time adds the text of Mercury's first conversation."""
+def state(setup: Setup, user: str, first: str | None) -> bytes:
+    """The whole folder as a tar. user is USER.md; first is BOOTSTRAP.md for Mercury, if there's one."""
     content = {
         "openclaw.json": _config(setup),
         "secrets.json": (setup.files / "secrets.json").read_text(),
@@ -49,9 +52,11 @@ def state(setup: Setup, user: str, first_time: bool) -> bytes:
             inside = file.relative_to(folder)
             if inside.parts[0] != "skills" or inside.parts[1] not in NO_SKILL:
                 content[f"workspace-{folder.name}/{inside}"] = file.read_text()
-        first = REPO / "bootstrap" / f"{folder.name}.md"
-        if first.exists() and (first_time or folder.name != "assistant"):
-            content[f"workspace-{folder.name}/BOOTSTRAP.md"] = first.read_text()
+        theirs = REPO / "bootstrap" / f"{folder.name}.md"
+        if theirs.exists() and folder.name != "assistant":
+            content[f"workspace-{folder.name}/BOOTSTRAP.md"] = theirs.read_text()
+    if first is not None:
+        content["workspace-assistant/BOOTSTRAP.md"] = first
     folders = {str(up) for name in content for up in Path(name).parents if up.name}
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w") as tar:

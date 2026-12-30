@@ -87,14 +87,16 @@ def _call(method: str, params: dict[str, JsonValue]) -> str:
 
 
 @contextmanager
-def throwaway(setup: Setup, user: str, first_time: bool) -> Generator[None]:
-    """OpenClaw, ready to talk. user is USER.md; first_time puts the first conversation's text there."""
+def throwaway(setup: Setup, user: str, first: str | None) -> Generator[None]:
+    """OpenClaw, ready to talk. user is USER.md; first is Mercury's BOOTSTRAP.md, if there's one."""
     options = ["--name", NAME, "--network", setup.network, "-e", "TZ=America/Chicago"]
+    # Reason: as in a real home. Without it OpenClaw asks telemetry.openclaw.ai for updates
+    options += ["-e", "OPENCLAW_NO_AUTO_UPDATE=1"]
     plugins = f"{(setup.files / 'plugins').resolve()}:/plugins:ro"
     docker("rm", "-f", "-v", NAME)  # from a run the power cut short
     docker("create", *options, "-v", plugins, IMAGE, "node", "dist/index.js", "gateway")
     try:
-        docker("cp", "-", f"{NAME}:/", stdin=state(setup, user, first_time))
+        docker("cp", "-", f"{NAME}:/", stdin=state(setup, user, first))
         docker("start", NAME)
         ready = f"timeout {READY_S} sh -c 'until curl -sf 127.0.0.1:18789/readyz; do sleep 1; done'"
         docker("exec", NAME, "sh", "-c", ready, seconds=READY_S + 30)

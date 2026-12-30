@@ -1,4 +1,4 @@
-"""What the home sets up before Mercury's first message: two one-time jobs, and a line in USER.md about them."""
+"""The offers a home can plan before Mercury's first message, one job each, and the line in USER.md about them."""
 
 from datetime import time
 from pathlib import Path
@@ -30,5 +30,5 @@ JOBS: Final = {job.name: job for job in INTRO.jobs}
 
 
 def still_to_come(names: list[str]) -> str:
-    """The line in USER.md once only these are left."""
-    return INTRO.still_to_come.replace(", ".join(JOBS), ", ".join(names))
+    """The line in USER.md for these, as the home writes it."""
+    return INTRO.still_to_come.replace("{jobs}", ", ".join(names))

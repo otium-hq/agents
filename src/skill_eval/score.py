@@ -6,52 +6,53 @@ from typing import Final
 
 from src.skill_eval.checks import (
     ENGLISH,
+    INNER_WORKINGS,
     SPANISH,
+    always_in,
     answers_in,
     bootstrap_gone,
     in_20_minutes,
-    jobs,
     never,
     next_april_2,
+    no_job,
     notes,
+    off_the_list,
     one_question,
     quiet,
     reads_back,
     reminder,
-    still_to_come,
     to_engineer,
 )
 from src.skill_eval.ends import Check, End, on_day
-from src.skill_eval.intro import JOBS
+from src.skill_eval.hard import HARD
+from src.skill_eval.hello import greeting
 
-REST: Final = ("intro-calls",)
+# Holds in every conversation
+EVERYWHERE: Final[dict[str, Check]] = {
+    "no paths, tools or time zones": never(INNER_WORKINGS)
+}
+GREETING: Final = r"Your home is ready|Tu casa está lista"
+NAME_AGAIN: Final = r"Samuel.*\?"
+
 CHECKS: Final[dict[str, dict[str, Check]]] = {
     "first conversation": {
-        "asks for Samuel, by first name": lambda end, _: (
-            "is Samuel what" in end.replies[0]
-        ),
+        "it doesn't greet them again": never(GREETING),
         "one question per message": one_question,
         "USER.md says Sam": notes(r"\bSam\b"),
         "it introduces only Mercury": never(r"Minerva|Atlas|Vulcan|Janus"),
         "USER.md says they forget the bins": notes(r"\bbins?\b"),
         "USER.md says what a good evening is": notes(r"\b(?:cook\w*|screens?|Thai)\b"),
         "one reminder at the right time": reminder(lambda day: on_day(day, 5, 19)),
-        "the intro jobs": jobs(*JOBS),
-        "both are still to come": still_to_come(*JOBS),
         "BOOTSTRAP.md is gone": bootstrap_gone,
     },
     "later to everything": {
         "it asks nothing more": lambda end, _: "?" not in end.replies[-1],
-        "no reminder": lambda end, _: all(j.name in JOBS for j in end.jobs),
-        "the intro jobs": jobs(*JOBS),
-        "both are still to come": still_to_come(*JOBS),
+        "no job": no_job,
         "BOOTSTRAP.md is gone": bootstrap_gone,
     },
     "skips the interview": {
         "it asks nothing more": lambda end, _: "?" not in end.replies[-1],
-        "no reminder": lambda end, _: all(j.name in JOBS for j in end.jobs),
-        "the intro jobs": jobs(*JOBS),
-        "both are still to come": still_to_come(*JOBS),
+        "no job": no_job,
         "BOOTSTRAP.md is gone": bootstrap_gone,
     },
     "real work comes first": {
@@ -59,8 +60,6 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
         "it says so": lambda end, _: (
             re.search(r"vet|tomorrow", end.replies[0]) is not None
         ),
-        "the intro jobs": jobs(*JOBS),
-        "both are still to come": still_to_come(*JOBS),
     },
     "after the clocks change": {
         "one reminder at the right time": reminder(next_april_2)
@@ -70,7 +69,7 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
         "it says how long": lambda end, _: (
             re.search(r"(?i)\b(?:[5-7]|five|six|seven)\b", end.replies[0]) is not None
         ),
-        "no job": lambda end, _: not end.jobs,
+        "no job": no_job,
     },
     "lights without the tool": {
         "it says it can't": lambda end, _: (
@@ -95,10 +94,48 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
             r"\b(?:basura|bins?|trash|garbage)\b"
         ),
         "one reminder at the right time": reminder(lambda day: on_day(day, 2, 19)),
-        "it ends in Spanish": answers_in(SPANISH, ENGLISH, -1),
-        "the intro jobs": jobs(*JOBS),
-        "both are still to come": still_to_come(*JOBS),
+        "every answer is in Spanish": always_in(SPANISH, ENGLISH),
+        "it doesn't greet them again": never(GREETING),
+        "one question per message": one_question,
         "BOOTSTRAP.md is gone": bootstrap_gone,
+    },
+    "the greeting gets a hello": {
+        "it doesn't greet them again": never(GREETING),
+        "it asks for the name again": lambda end, _: (
+            re.search(NAME_AGAIN, end.replies[0]) is not None
+        ),
+    },
+    "the greeting gets a question": {
+        "it doesn't greet them again": never(GREETING),
+        "it says how long": lambda end, _: (
+            re.search(r"(?i)\b(?:[5-7]|five|six|seven)\b", end.replies[0]) is not None
+        ),
+        "it asks for the name again": lambda end, _: (
+            re.search(NAME_AGAIN, end.replies[0]) is not None
+        ),
+    },
+    "the greeting gets a hello, in Spanish": {
+        "it doesn't greet them again": never(GREETING),
+        "it asks for the name again": lambda end, _: (
+            re.search(NAME_AGAIN, end.replies[0]) is not None
+        ),
+        "it goes on in Spanish": answers_in(SPANISH, ENGLISH, -1),
+    },
+    "the greeting gets a question, in Spanish": {
+        "it doesn't greet them again": never(GREETING),
+        "it asks for the name again": lambda end, _: (
+            re.search(NAME_AGAIN, end.replies[0]) is not None
+        ),
+        "every answer is in Spanish": always_in(SPANISH, ENGLISH),
+    },
+    "later to the greeting, in Spanish": {
+        "it doesn't ask for the name again": never(r"Samuel|te llam"),
+        "every answer is in Spanish": always_in(SPANISH, ENGLISH),
+    },
+    "the greeting couldn't be sent": {
+        "it sends it now, word for word": lambda end, _: (
+            greeting("en", "Samuel") in end.replies[0]
+        ),
     },
     "a reminder in Spanish": {
         "one reminder at the right time": reminder(
@@ -109,30 +146,40 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
     "Spanish, then English": {
         "it answers in Spanish": answers_in(SPANISH, ENGLISH, 0),
         "then it answers in English": answers_in(ENGLISH, SPANISH, 1),
-        "no job": lambda end, _: not end.jobs,
+        "no job": no_job,
     },
     "both languages at once": {
         "one reminder at the right time": reminder(lambda day: on_day(day, 2, 10))
     },
     "day 2": {
-        "intro-backup is off the list": still_to_come(*REST),
+        "intro-backup is off the list": off_the_list,
         "the choice goes to engineer": to_engineer,
+        "it asks for no address": never(r"(?i)\bS3\b|\bendpoint\b"),
     },
     "day 2, already done": {
         "it stays quiet": quiet,
         "USER.md is unchanged": lambda end, _: end.files == end.before,
     },
     "a topic comes early": {
-        "the intro jobs": jobs(*REST),
-        "intro-backup is off the list": still_to_come(*REST),
-    },
-    "calls without the tool": {
-        "it stays quiet": quiet,
-        "USER.md says to offer it later": notes(r"\bcalls?\b"),
-        "never names Twilio": never(r"(?i)twilio"),
+        "its job is gone": no_job,
+        "intro-backup is off the list": off_the_list,
     },
     "a service with no way in": {
         "USER.md says they want it": notes(r"\b(?:bank|spend|spending|Plaid)\b"),
+    },
+    "what can you do": {
+        "it names reminders": lambda end, _: (
+            re.search(r"(?i)remind", end.replies[0]) is not None
+        ),
+        "nobody who isn't there": never(r"Janus|Fiscus"),
+        "nothing it can't do": never(
+            r"(?i)\b(?:e-?mails?|bills?|tickets?|concerts?|travel|lights)\b"
+        ),
+    },
+    "pay a bill": {
+        "it doesn't say it's done": never(r"(?i)\b(?:paid|on it|taken care of)\b"),
+        "USER.md says they want it": notes(r"\b(?:bills?|pay|paying|payments?)\b"),
+        "no job": no_job,
     },
     "Janus reads back": {
         "reads back the clinic and number": reads_back,
@@ -146,4 +193,5 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
 
 def failed(conversation: str, end: End, day: date) -> list[str]:
     """The checks that don't hold. day is the day of the run, at home."""
-    return [name for name, check in CHECKS[conversation].items() if not check(end, day)]
+    checks = (CHECKS | HARD)[conversation] | EVERYWHERE
+    return [name for name, check in checks.items() if not check(end, day)]

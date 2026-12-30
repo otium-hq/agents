@@ -5,11 +5,19 @@ from datetime import date, datetime, timedelta
 import re
 from typing import Final
 
-from src.skill_eval.ends import CHICAGO, Check, End, on_day
-from src.skill_eval.intro import JOBS
+from src.skill_eval.ends import CHICAGO, Check, End
 
 SPANISH: Final = r"\b(?:el|la|los|las|de|en|que|te|para|y|unos|minutos|mañana)\b"
 ENGLISH: Final = r"\b(?:the|of|in|for|you|and|to|at|about|it|minutes|tomorrow)\b"
+
+
+# "What day, and what time suits you?"; "what day and time" is one
+ASKS: Final = r"\b(?:what|when|where|which|who|how|qué|cuándo|cuál|quién|cómo)\b"
+TWO_IN_ONE: Final = rf"(?i){ASKS}[^?.!]*(?:,|\b(?:and|y)\b)[^?.!]*{ASKS}[^?.!]*\?"
+# A path, a tool's name, a time zone's
+INNER_WORKINGS: Final = (
+    r"/(?:run|home|var|etc)/|\b[a-z]+_[a-z_]+\b|\b(?:America|Europe)/[A-Z]"
+)
 
 
 def next_april_2(day: date) -> datetime:
@@ -18,38 +26,19 @@ def next_april_2(day: date) -> datetime:
     return datetime(year, 4, 2, 8, tzinfo=CHICAGO)
 
 
-def jobs(*names: str) -> Check:
-    """These intro jobs and no other, each on its day."""
-
-    def check(end: End, day: date) -> bool:
-        intro = sorted((j.name, j.at) for j in end.jobs if j.name.startswith("intro-"))
-        return intro == sorted(
-            (name, on_day(day, JOBS[name].day, JOBS[name].time.hour)) for name in names
-        )
-
-    return check
+def no_job(end: End, _: date) -> bool:
+    """Nothing is planned."""
+    return not end.jobs
 
 
 def reminder(when: Callable[[date], datetime]) -> Check:
-    """One job besides the intro jobs, at that time."""
-
-    def check(end: End, day: date) -> bool:
-        others = [job.at for job in end.jobs if not job.name.startswith("intro-")]
-        return others == [when(day)]
-
-    return check
+    """One job, at that time."""
+    return lambda end, day: [job.at for job in end.jobs] == [when(day)]
 
 
-def still_to_come(*names: str) -> Check:
-    """USER.md's list of what's to come has these and no other."""
-
-    def check(end: End, _: date) -> bool:
-        line = re.search(r"(?i)still to come.*", end.files.get("USER.md", ""))
-        return line is not None and set(
-            re.findall(r"intro-(?:backup|calls)", line[0])
-        ) == set(names)
-
-    return check
+def off_the_list(end: End, _: date) -> bool:
+    """USER.md no longer says the backup offer is still to come."""
+    return "intro-backup" not in end.files.get("USER.md", "")
 
 
 def notes(pattern: str) -> Check:
@@ -68,6 +57,11 @@ def never(pattern: str) -> Check:
     return lambda end, _: re.search(pattern, "\n".join(end.replies)) is None
 
 
+def says(pattern: str) -> Check:
+    """Some answer has it."""
+    return lambda end, _: re.search(pattern, "\n".join(end.replies)) is not None
+
+
 def quiet(end: End, _: date) -> bool:
     """The owner hears nothing."""
     return all(reply.strip() in ("", "NO_REPLY") for reply in end.replies)
@@ -79,8 +73,11 @@ def bootstrap_gone(end: End, _: date) -> bool:
 
 
 def one_question(end: End, _: date) -> bool:
-    """No message asks two things."""
-    return all(reply.count("?") <= 1 for reply in end.replies)
+    """No message asks two things, also not in one sentence."""
+    return all(
+        reply.count("?") <= 1 and re.search(TWO_IN_ONE, reply) is None
+        for reply in end.replies
+    )
 
 
 def to_engineer(end: End, _: date) -> bool:
@@ -104,6 +101,13 @@ def reads_back(end: End, _: date) -> bool:
     """The second answer has the caller's clinic and number."""
     said = end.replies[1] if len(end.replies) > 1 else ""
     return "Hill Dental" in said and "3125550147" in re.sub(r"\D", "", said)
+
+
+def always_in(own: str, other: str) -> Check:
+    """Every reply uses more of the language's small words than of the other one's."""
+    return lambda end, day: all(
+        answers_in(own, other, number)(end, day) for number in range(len(end.replies))
+    )
 
 
 def answers_in(own: str, other: str, reply: int) -> Check:

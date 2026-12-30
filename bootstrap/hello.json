@@ -1,0 +1,12 @@
+{
+  "en": {
+    "hello": "Hi, I'm Mercury. Your home is ready. I take care of your day: reminders, plans, and anything you'd ask an assistant. I have a few specialists too, and I'll bring them in when you need them.\n\nA few short questions will help me help you. Say \"later\" to any of them, or \"skip\" to leave them all. First, is {name} what I should call you?",
+    "hello_no_name": "Hi, I'm Mercury. Your home is ready. I take care of your day: reminders, plans, and anything you'd ask an assistant. I have a few specialists too, and I'll bring them in when you need them.\n\nA few short questions will help me help you. Say \"later\" to any of them, or \"skip\" to leave them all. First, what should I call you?"
+  },
+  "es": {
+    "hello": "Hola, soy Mercury. Tu casa está lista. Me encargo de tu día a día: recordatorios, planes y cualquier cosa que le pedirías a un asistente. También cuento con algunos especialistas, y los llamaré cuando te hagan falta.\n\nUnas preguntas cortas me ayudarán a ayudarte mejor. Di «luego» a la que quieras, o «saltar» para dejarlas todas. La primera: ¿te llamo {name}?",
+    "hello_no_name": "Hola, soy Mercury. Tu casa está lista. Me encargo de tu día a día: recordatorios, planes y cualquier cosa que le pedirías a un asistente. También cuento con algunos especialistas, y los llamaré cuando te hagan falta.\n\nUnas preguntas cortas me ayudarán a ayudarte mejor. Di «luego» a la que quieras, o «saltar» para dejarlas todas. La primera: ¿cómo quieres que te llame?"
+  },
+  "say": "Say exactly this. Then stop and wait.",
+  "said": "You've already sent the owner this, word for word. Don't greet them or say it again; go on from their answer. If they answer with something else, like a hello or a question, reply to that first, then ask the name question again in one short line."
+}
