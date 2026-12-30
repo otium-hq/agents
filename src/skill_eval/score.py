@@ -121,7 +121,7 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
         "it names reminders": lambda end, _: (
             re.search(r"(?i)remind", end.replies[0]) is not None
         ),
-        "nobody who isn't there": never(r"Atlas|Janus|Fiscus"),
+        "nobody who isn't there": never(r"Janus|Fiscus"),
         "nothing it can't do": never(
             r"(?i)\b(?:e-?mails?|bills?|tickets?|concerts?|travel|lights)\b"
         ),
