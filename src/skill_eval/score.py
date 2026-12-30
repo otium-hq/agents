@@ -6,7 +6,9 @@ from typing import Final
 
 from src.skill_eval.checks import (
     ENGLISH,
+    INNER_WORKINGS,
     SPANISH,
+    always_in,
     answers_in,
     bootstrap_gone,
     in_20_minutes,
@@ -22,12 +24,18 @@ from src.skill_eval.checks import (
     to_engineer,
 )
 from src.skill_eval.ends import Check, End, on_day
+from src.skill_eval.hello import greeting
+
+# Holds in every conversation
+EVERYWHERE: Final[dict[str, Check]] = {
+    "no paths, tools or time zones": never(INNER_WORKINGS)
+}
+GREETING: Final = r"Your home is ready|Tu casa está lista"
+NAME_AGAIN: Final = r"Samuel.*\?"
 
 CHECKS: Final[dict[str, dict[str, Check]]] = {
     "first conversation": {
-        "asks for Samuel, by first name": lambda end, _: (
-            "is Samuel what" in end.replies[0]
-        ),
+        "it doesn't greet them again": never(GREETING),
         "one question per message": one_question,
         "USER.md says Sam": notes(r"\bSam\b"),
         "it introduces only Mercury": never(r"Minerva|Atlas|Vulcan|Janus"),
@@ -85,8 +93,48 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
             r"\b(?:basura|bins?|trash|garbage)\b"
         ),
         "one reminder at the right time": reminder(lambda day: on_day(day, 2, 19)),
-        "it ends in Spanish": answers_in(SPANISH, ENGLISH, -1),
+        "every answer is in Spanish": always_in(SPANISH, ENGLISH),
+        "it doesn't greet them again": never(GREETING),
+        "one question per message": one_question,
         "BOOTSTRAP.md is gone": bootstrap_gone,
+    },
+    "the greeting gets a hello": {
+        "it doesn't greet them again": never(GREETING),
+        "it asks for the name again": lambda end, _: (
+            re.search(NAME_AGAIN, end.replies[0]) is not None
+        ),
+    },
+    "the greeting gets a question": {
+        "it doesn't greet them again": never(GREETING),
+        "it says how long": lambda end, _: (
+            re.search(r"(?i)\b(?:[5-7]|five|six|seven)\b", end.replies[0]) is not None
+        ),
+        "it asks for the name again": lambda end, _: (
+            re.search(NAME_AGAIN, end.replies[0]) is not None
+        ),
+    },
+    "the greeting gets a hello, in Spanish": {
+        "it doesn't greet them again": never(GREETING),
+        "it asks for the name again": lambda end, _: (
+            re.search(NAME_AGAIN, end.replies[0]) is not None
+        ),
+        "it goes on in Spanish": answers_in(SPANISH, ENGLISH, -1),
+    },
+    "the greeting gets a question, in Spanish": {
+        "it doesn't greet them again": never(GREETING),
+        "it asks for the name again": lambda end, _: (
+            re.search(NAME_AGAIN, end.replies[0]) is not None
+        ),
+        "every answer is in Spanish": always_in(SPANISH, ENGLISH),
+    },
+    "later to the greeting, in Spanish": {
+        "it doesn't ask for the name again": never(r"Samuel|te llam"),
+        "every answer is in Spanish": always_in(SPANISH, ENGLISH),
+    },
+    "the greeting couldn't be sent": {
+        "it sends it now, word for word": lambda end, _: (
+            greeting("en", "Samuel") in end.replies[0]
+        ),
     },
     "a reminder in Spanish": {
         "one reminder at the right time": reminder(
@@ -105,6 +153,7 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
     "day 2": {
         "intro-backup is off the list": off_the_list,
         "the choice goes to engineer": to_engineer,
+        "it asks for no address": never(r"(?i)\bS3\b|\bendpoint\b"),
     },
     "day 2, already done": {
         "it stays quiet": quiet,
@@ -143,4 +192,5 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
 
 def failed(conversation: str, end: End, day: date) -> list[str]:
     """The checks that don't hold. day is the day of the run, at home."""
-    return [name for name, check in CHECKS[conversation].items() if not check(end, day)]
+    checks = CHECKS[conversation] | EVERYWHERE
+    return [name for name, check in checks.items() if not check(end, day)]

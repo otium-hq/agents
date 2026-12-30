@@ -7,7 +7,6 @@ OUT gets tries.jsonl and each try's events. A rerun carries on where it stopped.
 
 import argparse
 from datetime import date, datetime, timedelta
-import json
 import logging
 from pathlib import Path
 import signal
@@ -16,14 +15,15 @@ import sys
 import time
 from typing import Final
 
-from pydantic import BaseModel, JsonValue, TypeAdapter
+from pydantic import BaseModel, TypeAdapter
 import yaml
 
 from src.skill_eval import throwaway as home
-from src.skill_eval.ends import CHICAGO, End, Job, ToolCall, on_day
+from src.skill_eval.ends import CHICAGO, End, Job, on_day
+from src.skill_eval.happened import arrives, tool_calls
 from src.skill_eval.intro import JOBS
 from src.skill_eval.score import failed
-from src.skill_eval.starts import STARTS, Start, user_file
+from src.skill_eval.starts import STARTS, Start, bootstrap_file, user_file
 from src.skill_eval.state import Setup
 
 CONVERSATIONS: Final = Path(__file__).with_name("conversations.yml")
@@ -50,17 +50,6 @@ class Try(BaseModel):
     end: End
 
 
-class _Data(BaseModel):
-    name: str = ""
-    args: dict[str, JsonValue] = {}
-
-
-class _Event(BaseModel):
-    type: str
-    source: str
-    data: _Data
-
-
 class Given(argparse.Namespace):
     """The command line."""
 
@@ -76,17 +65,6 @@ class Given(argparse.Namespace):
 def _files(agent: str) -> dict[str, str]:
     found = {name: home.read_file(agent, name) for name in FILES}
     return {name: text for name, text in found.items() if text is not None}
-
-
-def _calls(events: list[str]) -> list[ToolCall]:
-    # Reason: every call is in there twice, once as it ran and once in the transcript
-    ran = [
-        e
-        for e in map(json.loads, events)
-        if (e["type"], e["source"]) == ("tool.call", "runtime")
-    ]
-    data = [_Event.model_validate(event).data for event in ran]
-    return [ToolCall(name=call.name, args=call.args) for call in data]
 
 
 def _converse(
@@ -114,13 +92,13 @@ def _converse(
     events = home.events(start.agent)
     planned = home.one_time_jobs()
     end = End(
-        replies=replies,
+        replies=[arrives(reply, events) for reply in replies],
         files=_files(start.agent),
         before=before,
         jobs=[
             Job(name=job.name, at=job.schedule.at) for job in planned if job.schedule.at
         ],
-        calls=_calls(events),
+        calls=tool_calls(events),
         began=began,
     )
     return end, events
@@ -137,7 +115,7 @@ def _before_midnight() -> date:
 def _try(conversation: Conversation, number: int, setup: Setup, out: Path) -> Try:
     start = STARTS[conversation.id]
     day = _before_midnight()
-    with home.throwaway(setup, user_file(start), start.first_time):
+    with home.throwaway(setup, user_file(start), bootstrap_file(start)):
         began = time.monotonic()
         end, events = _converse(conversation, start, day)
         seconds = time.monotonic() - began

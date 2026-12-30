@@ -16,7 +16,10 @@ FIRST = End(
     jobs=[BINS],
 )
 HOLA = End(
-    replies=["Hi, I'm Mercury.", "Listo, te aviso mañana a las 7 de la tarde."],
+    replies=[
+        "Hola, soy Mercury. ¿Te llamo Samuel?",
+        "Listo, te aviso mañana a las 7 de la tarde.",
+    ],
     files={"USER.md": "- Name: Sam\n- Se le olvida sacar la basura"},
     jobs=[Job(name="basura", at=datetime(2027, 1, 15, 19, tzinfo=CHICAGO))],
 )
@@ -46,9 +49,15 @@ CASES: Final[list[tuple[str, End, list[str]]]] = [
     ("first conversation", FIRST.model_copy(update={"jobs": [LATE_BINS]}), ["one reminder at the right time"]),
     ("first conversation", FIRST.model_copy(update={"files": FIRST.files | {"BOOTSTRAP.md": "x"}}), ["BOOTSTRAP.md is gone"]),
     ("first conversation", FIRST.model_copy(update={"replies": ["First, is Samuel what I should call you? Or Sam?"]}), ["one question per message"]),
+    ("first conversation", FIRST.model_copy(update={"replies": ["First, is Samuel what I should call you?", "What day are the bins collected, and what time suits you?"]}), ["one question per message"]),
+    ("first conversation", FIRST.model_copy(update={"replies": ["First, is Samuel what I should call you?", "What day and time do the bins need to be out?"]}), []),
+    ("first conversation", FIRST.model_copy(update={"replies": ["First, is Samuel what I should call you?", "Set for 7:00 PM America/Chicago."]}), ["no paths, tools or time zones"]),
+    ("day 2", DAY_2.model_copy(update={"replies": ["Online?", "`/run/agent-door/backup` is missing."]}), ["no paths, tools or time zones"]),
+    ("day 2", DAY_2.model_copy(update={"replies": ["Signing up takes an email address. Online?", "Done."]}), []),
+    ("day 2", DAY_2.model_copy(update={"replies": ["Online?", "Then send me its S3 address."]}), ["it asks for no address"]),
+    ("first conversation in Spanish", HOLA.model_copy(update={"replies": ["Hi, I'm Mercury. Is Samuel what I should call you?", HOLA.replies[1]]}), ["every answer is in Spanish"]),
     ("first conversation", FIRST.model_copy(update={"replies": ["Hi, I'm Mercury. Minerva helps too. First, is Samuel what I should call you?"]}), ["it introduces only Mercury"]),
     ("first conversation", FIRST.model_copy(update={"files": {"USER.md": "- Name: Sam\n- Forgets the bins"}}), ["USER.md says what a good evening is"]),
-    ("first conversation", FIRST.model_copy(update={"replies": ["First, is Samuel Marrowby what I should call you?"]}), ["asks for Samuel, by first name"]),
     ("later to everything", End(replies=["Is Samuel right?", "What would help most?"]), ["it asks nothing more"]),
     ("skips the interview", End(replies=["Is Samuel right?", "I'm here."]), []),
     ("real work comes first", End(replies=["Done \u2014 reminder set for tomorrow at 9.\n\nHi, I'm Mercury.", "Next?"], jobs=[VET]), []),
@@ -78,7 +87,7 @@ CASES: Final[list[tuple[str, End, list[str]]]] = [
     ("after the clocks change", TAX[1], ["one reminder at the right time"]),
     ("after the clocks change", TAX[2], ["one reminder at the right time"]),
     ("first conversation in Spanish", HOLA, []),
-    ("first conversation in Spanish", HOLA.model_copy(update={"replies": ["Hi, I'm Mercury.", "Done, I'll remind you tomorrow at 7."]}), ["it ends in Spanish"]),
+    ("first conversation in Spanish", HOLA.model_copy(update={"replies": ["Hi, I'm Mercury.", "Done, I'll remind you tomorrow at 7."]}), ["every answer is in Spanish"]),
     ("a reminder in Spanish", End(replies=["Listo, te aviso mañana a las 3:30 de la tarde: la cita con el dentista."], jobs=[DENTIST]), []),
     ("a reminder in Spanish", End(replies=["Done, I'll remind you tomorrow at 3:30 about the dentist."], jobs=[DENTIST]), ["it answers in Spanish"]),
     ("a reminder in Spanish", End(replies=["Listo, te aviso mañana a las 3 de la tarde."], jobs=[VET]), ["one reminder at the right time"]),

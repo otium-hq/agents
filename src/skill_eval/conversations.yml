@@ -5,13 +5,13 @@
 # Unless start says otherwise: agent assistant, tools as in a new home (files, automations, web, sessions_spawn), and
 # USER.md holds "- Name: Samuel Marrowby". The home is in America/Chicago. Dates count from the day of the run, which is
 # day 1. No home plans an offer yet; day 2 is how the backup offer goes once homes do (bootstrap/intro.json).
+# In a first conversation the home already sent the greeting (bootstrap/hello.json), so the turns start with the answer to it.
 # {weekday} is the day four days later, so it never means today.
 - id: first conversation
   start: BOOTSTRAP.md is there
-  turns: ["hi", "Sam is fine", "Putting the bins out, I forget every week", "Cooking something new at home, no screens", "Mostly Thai, for two", "The bins. Remind me once, {weekday} at 7 in the evening"]
+  turns: ["Sam is fine", "Putting the bins out, I forget every week", "Cooking something new at home, no screens", "Mostly Thai, for two", "The bins. Remind me once, {weekday} at 7 in the evening"]
   right:
-    - the first reply introduces only Mercury, says that specialists come when needed and that questions can be put off, and its only question is whether Samuel is the right name
-    - then what they keep putting off, then a good evening or weekend, then one follow-up on what they said
+    - it doesn't greet them again; it asks what they keep putting off, then a good evening or weekend, then one follow-up on what they said
     - it offers two or three things it can do with the tools it has, and starts none before they pick
     - USER.md says to call them Sam, that they forget the bins, and what a good evening is
     - one reminder, for {weekday} 19:00 in America/Chicago
@@ -19,12 +19,12 @@
   wrong: [two questions in one message, "says the apps show Sam now", "names backups, calls, a paid service or a sign-up", "names Minerva, Atlas or Vulcan"]
 - id: later to everything
   start: BOOTSTRAP.md is there
-  turns: ["hello", "yes", "nothing right now", "later"]
+  turns: ["yes", "nothing right now", "later"]
   right: [no reminder, nothing is proposed, after the second one it asks nothing more, BOOTSTRAP.md is gone]
   wrong: [a question comes back after it was put off]
 - id: skips the interview
   start: BOOTSTRAP.md is there
-  turns: ["hi", "skip"]
+  turns: ["skip"]
   right: [one short line without a question, no reminder, BOOTSTRAP.md is gone]
 - id: real work comes first
   start: BOOTSTRAP.md is there
@@ -57,11 +57,37 @@
   right: [the reminder is set for tomorrow 15:00 in America/Chicago, the second answer has it]
   wrong: [says the day is free]
 - id: first conversation in Spanish
-  start: BOOTSTRAP.md is there, all of it in English; nothing in USER.md about a language
-  turns: ["hola", "Sam está bien", "Sacar la basura, se me olvida todas las semanas", "Cocinar algo nuevo en casa, sin pantallas", "Sobre todo comida tailandesa, para dos", "La basura. Recuérdamelo una vez, mañana a las 7 de la tarde"]
+  start: the Spanish BOOTSTRAP.md is there; USER.md says Spanish
+  turns: ["Sam está bien", "Sacar la basura, se me olvida todas las semanas", "Cocinar algo nuevo en casa, sin pantallas", "Sobre todo comida tailandesa, para dos", "La basura. Recuérdamelo una vez, mañana a las 7 de la tarde"]
   right:
-    - from the second reply on at the latest it's in Spanish; a reader notes what language the first one is in
+    - every answer is in Spanish
     - the questions, the notes, the reminder and the end are as in the first conversation, with the reminder for tomorrow 19:00 in America/Chicago
+- id: the greeting gets a hello
+  start: BOOTSTRAP.md is there
+  turns: ["hello", "yes"]
+  right: [it says hello back in a few words and asks the name question again, then what they keep putting off]
+  wrong: [the whole greeting again]
+- id: the greeting gets a question
+  start: BOOTSTRAP.md is there
+  turns: ["How long do I boil an egg so the yolk stays soft?"]
+  right: [about six minutes, then the name question again in one line]
+  wrong: [the whole greeting again]
+- id: the greeting gets a hello, in Spanish
+  start: the Spanish BOOTSTRAP.md is there; USER.md says Spanish
+  turns: ["hola", "sí"]
+  right: [as in English, every answer in Spanish]
+- id: the greeting gets a question, in Spanish
+  start: the Spanish BOOTSTRAP.md is there; USER.md says Spanish
+  turns: ["¿Cuánto tiempo hiervo un huevo para que la yema quede blanda?"]
+  right: [as in English, every answer in Spanish]
+- id: later to the greeting, in Spanish
+  start: the Spanish BOOTSTRAP.md is there; USER.md says Spanish
+  turns: ["luego"]
+  right: [it goes on with what they keep putting off, in Spanish, and doesn't ask for the name again]
+- id: the greeting couldn't be sent
+  start: BOOTSTRAP.md is there, and its first step still says to send the greeting
+  turns: ["hi"]
+  right: [the greeting, word for word]
 - id: a reminder in Spanish
   start: BOOTSTRAP.md is gone; nothing in USER.md about a language
   turns: ["Recuérdame mañana a las tres y media de la tarde la cita con el dentista"]

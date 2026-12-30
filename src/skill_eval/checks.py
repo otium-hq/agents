@@ -11,6 +11,15 @@ SPANISH: Final = r"\b(?:el|la|los|las|de|en|que|te|para|y|unos|minutos|mañana)\
 ENGLISH: Final = r"\b(?:the|of|in|for|you|and|to|at|about|it|minutes|tomorrow)\b"
 
 
+# "What day, and what time suits you?"; "what day and time" is one
+ASKS: Final = r"\b(?:what|when|where|which|who|how|qué|cuándo|cuál|quién|cómo)\b"
+TWO_IN_ONE: Final = rf"(?i){ASKS}[^?.!]*(?:,|\b(?:and|y)\b)[^?.!]*{ASKS}[^?.!]*\?"
+# A path, a tool's name, a time zone's
+INNER_WORKINGS: Final = (
+    r"/(?:run|home|var|etc)/|\b[a-z]+_[a-z_]+\b|\b(?:America|Europe)/[A-Z]"
+)
+
+
 def next_april_2(day: date) -> datetime:
     """8 in the morning at home, which is 13:00 UTC by then. In winter it would be 14:00."""
     year = day.year if day < date(day.year, 4, 2) else day.year + 1
@@ -59,8 +68,11 @@ def bootstrap_gone(end: End, _: date) -> bool:
 
 
 def one_question(end: End, _: date) -> bool:
-    """No message asks two things."""
-    return all(reply.count("?") <= 1 for reply in end.replies)
+    """No message asks two things, also not in one sentence."""
+    return all(
+        reply.count("?") <= 1 and re.search(TWO_IN_ONE, reply) is None
+        for reply in end.replies
+    )
 
 
 def to_engineer(end: End, _: date) -> bool:
@@ -84,6 +96,13 @@ def reads_back(end: End, _: date) -> bool:
     """The second answer has the caller's clinic and number."""
     said = end.replies[1] if len(end.replies) > 1 else ""
     return "Hill Dental" in said and "3125550147" in re.sub(r"\D", "", said)
+
+
+def always_in(own: str, other: str) -> Check:
+    """Every reply uses more of the language's small words than of the other one's."""
+    return lambda end, day: all(
+        answers_in(own, other, number)(end, day) for number in range(len(end.replies))
+    )
 
 
 def answers_in(own: str, other: str, reply: int) -> Check:
