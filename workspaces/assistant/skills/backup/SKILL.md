@@ -19,7 +19,7 @@ Online means [Backblaze B2](https://www.backblaze.com/cloud-storage/pricing): $6
 
 ## Their answer
 
-- Online or a drive: hand it to `engineer` with the choice. Vulcan has the tool and the steps. Tell the owner that they finish it themselves on the home server's own page, which asks for all it needs: that part can't be done in chat yet. If Vulcan says it can't be set up now, tell them only that, and no steps.
+- Online or a drive: hand it to `engineer` with the choice. Vulcan has the tool and the steps. Tell the owner that they finish it themselves on the home server: that part can't be done in chat yet. Vulcan knows how it goes in this home. If Vulcan says it can't be set up now, tell them only that, and no steps.
 - A drive, once it's set up: also make a monthly reminder to bring it, plug it in and take it back.
 - Later: fine, drop it. The home server reminds them once, a week after its first start; don't add a reminder.
 

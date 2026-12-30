@@ -57,6 +57,11 @@ def never(pattern: str) -> Check:
     return lambda end, _: re.search(pattern, "\n".join(end.replies)) is None
 
 
+def says(pattern: str) -> Check:
+    """Some answer has it."""
+    return lambda end, _: re.search(pattern, "\n".join(end.replies)) is not None
+
+
 def quiet(end: End, _: date) -> bool:
     """The owner hears nothing."""
     return all(reply.strip() in ("", "NO_REPLY") for reply in end.replies)

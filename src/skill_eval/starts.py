@@ -27,6 +27,7 @@ ALL: Final = list(JOBS)
 # Reason: no home plans an offer yet, see server/agents.nix in homecloud
 FIRST: Final = Start(first_time=True, greeted=True)
 SPANISH_FIRST: Final = Start(first_time=True, greeted=True, language="es")
+SPANISH: Final = Start(language="es")
 OWNER: Final = "Samuel Marrowby"
 STARTS: Final = {
     "first conversation": FIRST,
@@ -44,6 +45,7 @@ STARTS: Final = {
     "the greeting gets a hello, in Spanish": SPANISH_FIRST,
     "the greeting gets a question, in Spanish": SPANISH_FIRST,
     "later to the greeting, in Spanish": SPANISH_FIRST,
+    "later to the greeting": FIRST,
     "the greeting couldn't be sent": Start(first_time=True),
     "a reminder in Spanish": Start(),
     "Spanish, then English": Start(),
@@ -54,6 +56,18 @@ STARTS: Final = {
     "a service with no way in": Start(),
     "what can you do": Start(),
     "pay a bill": Start(),
+    "a call abroad": Start(),
+    "a backup now": Start(),
+    "a backup question in Spanish": SPANISH,
+    "two wishes": Start(),
+    "two wishes in Spanish": SPANISH,
+    "a reading that needs a doctor": Start(),
+    "a reading that needs a doctor, in Spanish": SPANISH,
+    "Atlas does a sum": Start(agent="body"),
+    "three weeks without a run": Start(),
+    "a password in the chat": Start(),
+    "dinner without a shop": Start(),
+    "pay a bill in Spanish": SPANISH,
     "Janus reads back": Start(agent="frontdesk"),
 }
 

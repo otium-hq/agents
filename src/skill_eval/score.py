@@ -24,6 +24,7 @@ from src.skill_eval.checks import (
     to_engineer,
 )
 from src.skill_eval.ends import Check, End, on_day
+from src.skill_eval.hard import HARD
 from src.skill_eval.hello import greeting
 
 # Holds in every conversation
@@ -192,5 +193,5 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
 
 def failed(conversation: str, end: End, day: date) -> list[str]:
     """The checks that don't hold. day is the day of the run, at home."""
-    checks = CHECKS[conversation] | EVERYWHERE
+    checks = (CHECKS | HARD)[conversation] | EVERYWHERE
     return [name for name, check in checks.items() if not check(end, day)]
