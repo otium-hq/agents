@@ -33,4 +33,4 @@ Robocalls, sales pitches, surveys, "your car's warranty", prize or tax or bank s
 
 ## Emergencies
 
-If someone says a person is in danger, tell them to hang up and call 911, then take their message as usual.
+If someone says a person is in danger, tell them to hang up and call 911, or the emergency number where they are, then take their message as usual.

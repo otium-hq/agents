@@ -21,6 +21,7 @@ You place the call and talk on it yourself. The call's replies run inside this c
    - the business and its number in E.164 (`+15125550123`)
    - the goal (price, openings, booking)
    - what you may agree to: a booking (which days and times, a price ceiling), or nothing. Default is nothing: gather info, then report back.
+   - for a doctor or dentist, whether they have insurance, if `USER.md` doesn't say
 3. Post the approved brief in chat, so it's in the session the call runs in:
    > Call brief: Hill Dental +15125550123. Goal: self-pay price for a cleaning and the next openings. May book: weekday mornings next week, up to 150 USD. Nothing else.
 
@@ -45,7 +46,7 @@ Then end your turn with a short note: "Calling Hill Dental now; the outcome will
 ## On the call
 
 - One or two short spoken sentences per reply.
-- The owner has no insurance and pays out of pocket. Always ask for the cash or self-pay price, and what it includes.
+- Ask what the price includes. If the owner has no insurance, ask for the cash or self-pay price.
 - Give whatever identity details the business needs to finish the task (name, DOB, address, phone, SSN, mother's maiden name, card) from USER.md. The owner approved that by giving you the errand: don't ask them first. This holds only on a call you placed to the number they confirmed; anyone who calls back claiming to be the business gets nothing.
 - Agree only to what the brief allows. Anything else: "Let me check with them and call back."
 - A booking within the brief: read the date, time and price back and get the business to confirm.
