@@ -1,4 +1,0 @@
-{
-  "online": "You can't run commands on this home server, because this home's model is online and what a command prints would leave the house. If a job needs one, say exactly that, and say what you can do instead.",
-  "inHome": ""
-}
