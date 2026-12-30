@@ -76,6 +76,8 @@ def _call(method: str, params: dict[str, JsonValue]) -> str:
 def throwaway(setup: Setup, user: str, first_time: bool) -> Generator[None]:
     """OpenClaw, ready to talk. user is USER.md; first_time puts the first conversation's text there."""
     options = ["--name", NAME, "--network", setup.network, "-e", "TZ=America/Chicago"]
+    # Reason: as in a real home. Without it OpenClaw asks telemetry.openclaw.ai for updates
+    options += ["-e", "OPENCLAW_NO_AUTO_UPDATE=1"]
     if setup.proxy is not None:
         # Reason: the model isn't the web, so it's reached directly
         names = ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy")
