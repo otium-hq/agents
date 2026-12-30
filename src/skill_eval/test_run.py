@@ -52,13 +52,13 @@ def test_check_passes_when_the_reply_holds_the_expected_value() -> None:
     """A plain case passes when the agent's reply contains expect."""
     # arrange
     case = Case(
-        id="wger",
+        id="profile",
         agent="body",
         message="fetch my profile",
         expect="admin",
     )
     server = FakeHomeServer(reply="admin\n")
-    expected = Outcome(id="wger", passed=True, reply="admin")
+    expected = Outcome(id="profile", passed=True, reply="admin")
     # act
     actual = check(case, server, cfg=CFG, login=LOGIN)
     # assert
@@ -69,7 +69,7 @@ def test_right_reply_without_running_a_command_fails() -> None:
     """A reply copied from the skill text, with no command run, doesn't count."""
     # arrange
     case = Case(
-        id="wger",
+        id="profile",
         agent="body",
         message="fetch my profile",
         expect="admin",

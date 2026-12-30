@@ -1,7 +1,5 @@
 # Each case is one agent turn on the live gateway; the reply must contain the expected value.
 # The answers live here, outside workspaces/, so the agents can't read them.
-- { id: wger, agent: body, expect: admin,
-    message: "Use your wger skill to fetch my user profile. Reply with only the username field, nothing else." }
 - { id: calendar, agent: assistant, expect: Otter grooming, seed_event: true,
     message: "Use your calendar skill to list my events on 2 January 2030. Reply with only the event title, nothing else." }
 - { id: phone, agent: assistant, expect: "120000",

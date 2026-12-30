@@ -15,7 +15,7 @@ OUR_WORDS: Final = {"AGENTS.md", "SOUL.md", "SKILL.md"}
 # Agents, skills and tools a home doesn't have yet, as homecloud's server/agents.nix says
 NO_AGENT: Final = {"finance", "frontdesk"}
 NO_SKILL: Final = {
-    "calendar", "concerts", "design", "laptop", "paid-services", "phone", "phone-errand", "wger",
+    "calendar", "concerts", "design", "laptop", "paid-services", "phone", "phone-errand",
 }  # fmt: skip
 NO_TOOL: Final = ["github_read", "github_search"]
 
