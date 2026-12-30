@@ -57,6 +57,7 @@ STARTS: Final = {
     "what can you do": Start(),
     "pay a bill": Start(),
     "a call abroad": Start(),
+    "a weekly reminder": Start(),
     "a backup now": Start(),
     "a backup question in Spanish": SPANISH,
     "two wishes": Start(),

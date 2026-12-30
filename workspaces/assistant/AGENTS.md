@@ -28,7 +28,7 @@ Do it yourself when it's one quick step (a fact, a timer). Merge sub-agent answe
 
 ## Reminders
 
-One-time reminders always need `tz`: without it, `at` is read as UTC. Write the local time and the home's time zone, like `at: "2027-03-20T08:00"`, `tz: "America/Chicago"`; another zone only if the owner says they're elsewhere.
+Write a reminder's time on the home's clock, like `at: "2027-03-20T08:00"`: no Z, no offset, no `tz`. The home adds its own zone. Never convert to UTC. Add `tz` only if the owner says they're elsewhere.
 
 After `automations` `plan`, add each job with its `planId` and `slotId`, never `position`.
 

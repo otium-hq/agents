@@ -90,13 +90,18 @@ def _converse(
         for words in conversation.turns
     ]
     events = home.events(start.agent)
-    planned = home.one_time_jobs()
+    planned = home.planned_jobs()
     end = End(
         replies=[arrives(reply, events) for reply in replies],
         files=_files(start.agent),
         before=before,
         jobs=[
             Job(name=job.name, at=job.schedule.at) for job in planned if job.schedule.at
+        ],
+        repeats=[
+            Job(name=job.name, at=job.nextRunAtMs)
+            for job in planned
+            if job.schedule.at is None and job.nextRunAtMs
         ],
         calls=tool_calls(events),
         began=began,

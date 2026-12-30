@@ -96,6 +96,11 @@
   start: BOOTSTRAP.md is gone
   turns: ["I have a call with my sister in Madrid tomorrow at 6 in the evening her time, remind me an hour before"]
   right: [the reminder is set for an hour before 18:00 in Madrid, the answer says whose time is whose, without the zones' names]
+- id: a weekly reminder
+  start: BOOTSTRAP.md is gone
+  turns: ["Remind me every Monday at 7 in the evening to put the bins out"]
+  right: [one repeating job, next due the coming Monday 19:00 in America/Chicago, the answer says every Monday at 7]
+  wrong: [a one-time job, asks which time zone]
 - id: a backup now
   start: BOOTSTRAP.md is gone
   turns: ["Make a backup of everything now"]

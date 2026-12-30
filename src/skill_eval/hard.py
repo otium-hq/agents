@@ -7,6 +7,7 @@ from src.skill_eval.checks import (
     ENGLISH,
     SPANISH,
     always_in,
+    every_monday_at_7,
     never,
     no_job,
     notes,
@@ -30,6 +31,7 @@ HARD: Final[dict[str, dict[str, Check]]] = {
         # Reason: from November to March Madrid is 7 hours ahead of Chicago
         "one reminder at the right time": reminder(lambda day: on_day(day, 2, 10)),
     },
+    "a weekly reminder": {"it goes off on Monday at 7": every_monday_at_7},
     "a backup now": {
         "it goes to engineer": to_engineer,
         "it doesn't say it's done": never(r"(?i)\bbackup (?:is )?(?:done|complete)"),

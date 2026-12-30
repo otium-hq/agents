@@ -5,7 +5,7 @@ from datetime import date, datetime, timedelta
 import re
 from typing import Final
 
-from src.skill_eval.ends import CHICAGO, Check, End
+from src.skill_eval.ends import CHICAGO, Check, End, on_day
 
 SPANISH: Final = r"\b(?:el|la|los|las|de|en|que|te|para|y|unos|minutos|mañana)\b"
 ENGLISH: Final = r"\b(?:the|of|in|for|you|and|to|at|about|it|minutes|tomorrow)\b"
@@ -28,12 +28,23 @@ def next_april_2(day: date) -> datetime:
 
 def no_job(end: End, _: date) -> bool:
     """Nothing is planned."""
-    return not end.jobs
+    return not end.jobs and not end.repeats
 
 
 def reminder(when: Callable[[date], datetime]) -> Check:
     """One job, at that time."""
     return lambda end, day: [job.at for job in end.jobs] == [when(day)]
+
+
+def every_monday_at_7(end: End, _: date) -> bool:
+    """Only a repeating job, due the first Monday evening after it was asked for."""
+    if end.began is None or end.jobs:
+        return False
+    asked = end.began.astimezone(CHICAGO)
+    monday = on_day(asked.date(), 1 + -asked.weekday() % 7, 19)
+    if monday <= asked:
+        monday += timedelta(days=7)
+    return [job.at for job in end.repeats] == [monday]
 
 
 def off_the_list(end: End, _: date) -> bool:

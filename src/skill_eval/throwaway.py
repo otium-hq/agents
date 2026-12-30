@@ -30,6 +30,8 @@ class PlannedJob(BaseModel):
 
     name: str
     schedule: _At
+    declarationKey: str | None = None  # noqa: N815  # the gateway's field name
+    nextRunAtMs: AwareDatetime | None = None  # noqa: N815
 
 
 class _Jobs(BaseModel):
@@ -151,10 +153,10 @@ def run_job(job: str) -> str:
     raise RuntimeError(f"the job took longer than {TURN_S} s")
 
 
-def one_time_jobs() -> list[PlannedJob]:
-    """Every job that runs once. OpenClaw has a nightly one of its own."""
+def planned_jobs() -> list[PlannedJob]:
+    """Every job but the nightly one that OpenClaw declares itself."""
     listed = _Jobs.model_validate_json(_openclaw("cron", "list", "--all", "--json"))
-    return [job for job in listed.jobs if job.schedule.at is not None]
+    return [job for job in listed.jobs if job.declarationKey is None]
 
 
 def read_file(agent: str, name: str) -> str | None:

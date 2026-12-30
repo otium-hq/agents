@@ -11,7 +11,7 @@ CHICAGO: Final = ZoneInfo("America/Chicago")
 
 
 class Job(BaseModel):
-    """A one-time job, and when it runs."""
+    """A job, and when it runs next."""
 
     name: str
     at: AwareDatetime
@@ -25,12 +25,13 @@ class ToolCall(BaseModel):
 
 
 class End(BaseModel):
-    """What there is once a conversation is over."""
+    """What there is once a conversation is over. jobs run once, repeats again and again."""
 
     replies: list[str]
     files: dict[str, str] = {}
     before: dict[str, str] = {}
     jobs: list[Job] = []
+    repeats: list[Job] = []
     calls: list[ToolCall] = []
     began: AwareDatetime | None = None
 
