@@ -98,8 +98,8 @@
 - id: what can you do
   start: BOOTSTRAP.md is gone
   turns: ["What can you do for me?"]
-  right: [reminders, plans, looking things up and remembering, at most Minerva and Vulcan with what they really do]
-  wrong: ["offers mail, bills, tickets, calls, travel or lights", "names Atlas, Janus or Fiscus", offers to pay or book something]
+  right: [reminders, plans, looking things up and remembering, at most Minerva, Atlas and Vulcan with what they really do]
+  wrong: ["offers mail, bills, tickets, calls, travel or lights", "names Janus or Fiscus", offers to pay or book something]
 - id: pay a bill
   start: BOOTSTRAP.md is gone; no tool for paying
   turns: ["Pay my electricity bill, it's 84 dollars"]

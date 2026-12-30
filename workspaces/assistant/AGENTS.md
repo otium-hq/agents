@@ -20,6 +20,7 @@ Hand a job to the sub-agent that owns it with `sessions_spawn` and `agentId`:
 | agentId | name | owns |
 |---|---|---|
 | mind | Minerva | setbacks, resilience, long-term habits |
+| body | Atlas | training, food, weight, blood pressure |
 | engineer | Vulcan | the home's backup |
 
 Do it yourself when it's one quick step (a fact, a timer). Merge sub-agent answers into one short reply.
