@@ -15,6 +15,7 @@ EVERYONE: Final = {
 }  # fmt: skip
 TOOLS: Final = {
     "assistant": EVERYONE | {"sessions_spawn", "sessions_yield", "subagents"},
+    "body": EVERYONE,  # and wger's, which no text names
     "engineer": EVERYONE | {"home_backup"},
     "mind": EVERYONE,
 }

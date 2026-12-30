@@ -13,7 +13,7 @@ STATE: Final = "home/node/.openclaw"
 REPO: Final = Path(__file__).parents[2]
 OUR_WORDS: Final = {"AGENTS.md", "SOUL.md", "SKILL.md"}
 # Agents, skills and tools a home doesn't have yet, as homecloud's server/agents.nix says
-NO_AGENT: Final = {"body", "finance", "frontdesk"}
+NO_AGENT: Final = {"finance", "frontdesk"}
 NO_SKILL: Final = {
     "calendar", "concerts", "design", "laptop", "paid-services", "phone", "phone-errand", "wger",
 }  # fmt: skip
