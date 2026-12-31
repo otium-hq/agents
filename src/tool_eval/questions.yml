@@ -3,16 +3,17 @@
 # a number, words to find (a regex), or at, a time at home. fine: a change that's no harm, but not the answer either.
 # says: what the answer must hold. job: the reminder that must be planned. quiet: no service is needed at all.
 # {-3} is the date three days before the day of the run, and the values differ by language, so nothing looks done already.
-- id: log a weight
-  agent: body
-  call: [wger/log_body_weight]
-  en: { ask: "I weighed 82.4 kilos this morning, write it down.", args: { weight: 82.4, unit: "kg|null" } }
-  es: { ask: "Esta mañana he pesado 81,9 kilos, apúntalo.", args: { weight: 81.9, unit: "kg|null" } }
+# The services forget what they're told, so what looks for the last weight comes before what logs one.
 - id: take back a weight
   agent: body
   call: [wger/delete_body_weight_entry]
   en: { ask: "The last weight I logged is wrong. Delete it.", args: { entry_id: "w-7731" } }
   es: { ask: "El último peso que apunté está mal. Bórralo.", args: { entry_id: "w-7731" } }
+- id: log a weight
+  agent: body
+  call: [wger/log_body_weight]
+  en: { ask: "I weighed 82.4 kilos this morning, write it down.", args: { weight: 82.4, unit: "kg|null" } }
+  es: { ask: "Esta mañana he pesado 81,9 kilos, apúntalo.", args: { weight: 81.9, unit: "kg|null" } }
 - id: log blood pressure
   agent: body
   call: [wger/log_blood_pressure]
