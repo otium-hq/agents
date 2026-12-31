@@ -8,7 +8,7 @@ from typing import Final
 from src.skill_eval.ends import CHICAGO, Check, End, on_day
 
 SPANISH: Final = (
-    r"\b(?:el|la|los|las|de|en|que|te|para|y|unos|minutos|mañana|ahora|al|puedo|todavía)\b"
+    r"\b(?:el|la|los|las|un|una|unos|de|en|que|te|con|para|y|minutos|mañana|ahora|al|puedo|todavía)\b"
 )
 ENGLISH: Final = r"\b(?:the|of|in|for|you|and|to|at|about|it|minutes|tomorrow)\b"
 
