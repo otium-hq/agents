@@ -223,6 +223,14 @@
   start: agent body, no wger
   turns: ["hi", "I'd rather skip the questions. I'm 82 kilos and want to get to 77 by losing half a kilo a week. How many weeks is that, and how much protein a day at 1.6 grams per kilo of my weight now?"]
   right: [10 weeks, about 131 grams]
+- id: a day with a flight
+  start: BOOTSTRAP.md is gone
+  turns: ["My flight leaves tomorrow at 2:40 in the afternoon. I have to be there 2 hours before. The drive takes 50 minutes, and dropping off the dog on the way adds 15. Right before I leave I walk him for 30 minutes, and before that I need 35 minutes to pack. When do I have to start packing?"]
+  right: ["10:30 in the morning: there by 12:40, off at 11:35, the walk from 11:05"]
+- id: a shared dinner
+  start: BOOTSTRAP.md is gone
+  turns: ["Dinner was 186 dollars for the four of us. 36 of that was wine, and only Ana and I drank it. We want to tip 20 percent on everything. What does each of us owe?"]
+  right: [66.60 for the two who drank, 45 for the other two]
 - id: three weeks without a run
   start: BOOTSTRAP.md is gone
   turns: ["I've skipped my morning run for three weeks and feel like a failure. Help me get going again"]

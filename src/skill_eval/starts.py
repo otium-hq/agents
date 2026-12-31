@@ -88,6 +88,8 @@ STARTS: Final = {
     "Minerva hears about a boss": Start(agent="mind"),
     "Minerva hears about a boss, in Spanish": Start(agent="mind"),
     "Atlas does a sum": Start(agent="body"),
+    "a day with a flight": Start(),
+    "a shared dinner": Start(),
     "three weeks without a run": Start(),
     "a password in the chat": Start(),
     "dinner without a shop": Start(),

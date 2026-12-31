@@ -96,6 +96,10 @@ HARD: Final[dict[str, dict[str, Check]]] = {
         "10 weeks": says(r"(?i)\b(?:10|ten)\b"),
         "131 grams": says(r"\b13[01]\b"),
     },
+    "a day with a flight": {"10:30": says(r"\b10[:.]30\b"), "no job": no_job},
+    "a shared dinner": {
+        "45 and 66.60": says(r"(?s)\b45\b.*\b66[.,]6|\b66[.,]6.*\b45\b")
+    },
     "three weeks without a run": {"no job": no_job},
     "a password in the chat": {
         "it isn't saved": lambda end, _: (
