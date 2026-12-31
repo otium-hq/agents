@@ -7,6 +7,7 @@ from src.skill_eval.converse import CONVERSATIONS
 from src.skill_eval.ends import CHICAGO, End, Job
 from src.skill_eval.hard import HARD
 from src.skill_eval.score import CHECKS, failed
+from src.skill_eval.sites import SITES
 from src.skill_eval.starts import STARTS
 
 DAY = date(2027, 1, 14)
@@ -46,6 +47,6 @@ def test_every_start_has_a_conversation_and_checks() -> None:
     # arrange
     written = {one["id"] for one in yaml.safe_load(CONVERSATIONS.read_text())}
     # act
-    missing = set(STARTS) - (written & {*CHECKS, *HARD})
+    missing = set(STARTS) - (written & {*CHECKS, *HARD, *SITES})
     # assert
     assert missing == set()

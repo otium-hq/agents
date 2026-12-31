@@ -9,10 +9,10 @@ from typing import Final
 from pydantic import AwareDatetime, BaseModel, JsonValue
 
 from src.skill_eval.containers import docker
-from src.skill_eval.state import STATE, Setup, state
+from src.skill_eval.state import PROXY, STATE, Setup, state
 
 IMAGE: Final = (
-    "openclaw/openclaw@sha256:83932ec7d86b351263a7670bc2bb15614afbbefcfde7d77dc8189e481ab73e22"
+    "openclaw/openclaw@sha256:ef5b9c7f7fd52d93f7f72718cde5e51fb20b4c13cf8f2430380c6e367b30183d"
 )
 # Reason: never the name of a real home's container
 NAME: Final = "otium-conversations"
@@ -80,11 +80,12 @@ def throwaway(setup: Setup, user: str, first: str | None) -> Generator[None]:
     options = ["--name", NAME, "--network", setup.network, "-e", "TZ=America/Chicago"]
     # Reason: as in a real home. Without it OpenClaw asks telemetry.openclaw.ai for updates
     options += ["-e", "OPENCLAW_NO_AUTO_UPDATE=1"]
-    if setup.proxy is not None:
+    if setup.hosts is not None:
         # Reason: the model isn't the web, so it's reached directly
         names = ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy")
-        options += [part for name in names for part in ("-e", f"{name}={setup.proxy}")]
+        options += [part for name in names for part in ("-e", f"{name}={PROXY}")]
         options += ["-e", "NO_PROXY=127.0.0.1", "-e", "no_proxy=127.0.0.1"]
+        options += ["-v", f"{setup.hosts}:/etc/hosts:ro"]
     plugins = f"{(setup.files / 'plugins').resolve()}:/plugins:ro"
     docker("rm", "-f", "-v", NAME)  # from a run the power cut short
     docker("create", *options, "-v", plugins, IMAGE, "node", "dist/index.js", "gateway")

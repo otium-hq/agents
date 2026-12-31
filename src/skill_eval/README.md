@@ -2,14 +2,14 @@
 
 Whole conversations with an agent, on a real model, in a home that's made for the test and thrown away after it. They take minutes and a graphics card, so they run **on demand only**, never in CI or on deploy. homecloud's own checks cover the rest: the skills are shipped and the services are reachable.
 
-[`conversations.yml`](conversations.yml) holds conversations of the first week. The runner has each one in a fresh OpenClaw with the config homecloud makes, in a container called `otium-conversations`. It never touches a real home, publishes no port, and is deleted after each try, also when the run is stopped.
+[`conversations.yml`](conversations.yml) holds conversations of the first week. The runner has each one in a fresh OpenClaw with the config homecloud makes, in a container called `otium-conversations`. The conversations about web pages get a made-up web, [`sites.yml`](sites.yml), and nothing of theirs reaches the internet; the others search and read the real one. It never touches a real home, publishes no port, and is deleted after each try, also when the run is stopped.
 
 ```bash
 uv run python -m src.skill_eval.converse FILES OUT http://127.0.0.1:PORT/v1 MODEL container:MODEL_CONTAINER
 ```
 
-- `FILES`: `openclaw.json`, `secrets.json` with made-up values, and `plugins/`.
+- `FILES`: `openclaw.json` with the `browser` part, `secrets.json` with made-up values, and `plugins/`.
 - `OUT`: `tries.jsonl`, one line per try, and everything that happened in each try. A rerun carries on where it stopped.
 - The last word is docker's network. `container:NAME` shares the model's own, so OpenClaw reaches it at 127.0.0.1.
 
-`failed` lists what code can check: files, jobs, tool calls and a few words. An empty list isn't a pass yet: a person still reads the wording against `right` and `wrong`. Conversations that need a made-up tool aren't run yet.
+`failed` lists what code can check: files, jobs, tool calls, web forms that were sent, and a few words. An empty list isn't a pass yet: a person still reads the wording against `right` and `wrong`. Conversations that need a made-up tool aren't run yet.

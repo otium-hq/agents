@@ -18,6 +18,8 @@ NO_SKILL: Final = {
     "calendar", "concerts", "design", "laptop", "paid-services", "phone", "phone-errand",
 }  # fmt: skip
 NO_TOOL: Final = ["github_read", "github_search"]
+WEB_PORT: Final = 9001
+PROXY: Final = f"http://127.0.0.1:{WEB_PORT}"
 
 
 class Setup(BaseModel):
@@ -27,8 +29,8 @@ class Setup(BaseModel):
     url: str
     model: str
     network: str
-    # What container the home's web requests go through instead of the internet
-    proxy: str | None = None
+    # A made-up web's /etc/hosts, see web_home.py. Without one it's the internet
+    hosts: Path | None = None
 
 
 def _config(setup: Setup) -> str:
@@ -39,8 +41,14 @@ def _config(setup: Setup) -> str:
     agents = config["agents"]
     agents["defaults"]["model"]["primary"] = f"home/{setup.model}"
     agents["entries"]["assistant"]["tools"]["deny"] += NO_TOOL
-    if setup.proxy is not None:
+    # Reason: Chromium's own sandbox needs calls that docker forbids and homecloud allows. An agent can't tell
+    browser = config["browser"]
+    browser["noSandbox"] = True
+    if setup.hosts is not None:
         config["tools"]["web"].setdefault("fetch", {})["useTrustedEnvProxy"] = True
+        # Reason: the browser ignores the environment's proxy, and takes one only with private addresses allowed
+        browser["extraArgs"].append(f"--proxy-server={PROXY}")
+        browser["ssrfPolicy"]["dangerouslyAllowPrivateNetwork"] = True
     return json.dumps(config)
 
 

@@ -33,6 +33,8 @@ class End(BaseModel):
     jobs: list[Job] = []
     repeats: list[Job] = []
     calls: list[ToolCall] = []
+    # Web forms that were sent by the time of each reply
+    forms: list[list[str]] = []
     began: AwareDatetime | None = None
 
 

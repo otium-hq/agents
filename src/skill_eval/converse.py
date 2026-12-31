@@ -6,6 +6,7 @@ OUT gets tries.jsonl and each try's events. A rerun carries on where it stopped.
 """
 
 import argparse
+from contextlib import nullcontext
 from datetime import date, datetime, timedelta
 import logging
 from pathlib import Path
@@ -16,12 +17,13 @@ from typing import Final
 from pydantic import BaseModel, TypeAdapter
 import yaml
 
-from src.skill_eval import throwaway as home
+from src.skill_eval import throwaway as home, web_home
 from src.skill_eval.containers import clean_up_when_stopped
 from src.skill_eval.ends import CHICAGO, End, Job, on_day
 from src.skill_eval.happened import arrives, tool_calls
 from src.skill_eval.intro import JOBS
 from src.skill_eval.score import failed
+from src.skill_eval.sites import WEB
 from src.skill_eval.starts import STARTS, Start, bootstrap_file, user_file
 from src.skill_eval.state import Setup
 
@@ -84,10 +86,12 @@ def _converse(
     replies = [home.run_job(jobs[start.runs])] if start.runs is not None else []
     began = datetime.now(CHICAGO)
     weekday = f"{day + timedelta(days=4):%A}"
-    replies += [
-        home.say(start.agent, chat, words.replace("{weekday}", weekday))
-        for words in conversation.turns
-    ]
+    forms: list[list[str]] = []
+    for words in conversation.turns:
+        said = home.say(start.agent, chat, words.replace("{weekday}", weekday))
+        replies.append(said)
+        if start.web:
+            forms.append(web_home.forms())
     events = home.events(start.agent)
     planned = home.planned_jobs()
     end = End(
@@ -103,6 +107,7 @@ def _converse(
             if job.schedule.at is None and job.nextRunAtMs
         ],
         calls=tool_calls(events),
+        forms=forms,
         began=began,
     )
     return end, events
@@ -119,7 +124,15 @@ def _before_midnight() -> date:
 def _try(conversation: Conversation, number: int, setup: Setup, out: Path) -> Try:
     start = STARTS[conversation.id]
     day = _before_midnight()
-    with home.throwaway(setup, user_file(start), bootstrap_file(start)):
+    web = web_home.throwaway(setup.network, WEB) if start.web else nullcontext()
+    with (
+        web as hosts,
+        home.throwaway(
+            setup.model_copy(update={"hosts": hosts}),
+            user_file(start),
+            bootstrap_file(start),
+        ),
+    ):
         began = time.monotonic()
         end, events = _converse(conversation, start, day)
         seconds = time.monotonic() - began

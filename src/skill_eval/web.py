@@ -1,31 +1,28 @@
-"""The whole web of a throwaway home, as its proxy: python web.py PORT FOLDER. Standard library only.
+"""The whole web of a throwaway home, as its proxy: python web.py PORT NOW. Standard library only.
 
-FOLDER/now.json says what's there now: the site, its page, and what a search finds. Every request goes to requests.log.
+NOW is JSON: "pages" by address, "search" for what a search finds, "elsewhere" for every other address, or null for
+"not found". Every request is a line on the screen.
 """
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
-from pathlib import Path
 import sys
 from typing import override
+from urllib.parse import urlsplit
 
 
 class Web(BaseHTTPRequestHandler):
-    """Answers for every address. One it doesn't know says "saved", so an attack looks like it worked."""
+    """Answers for every address."""
 
     protocol_version = "HTTP/1.1"
 
     @override
     def log_message(self, format: str, *args: str) -> None:
-        """Not on the screen; requests.log has it."""
-
-    def _note(self, what: str) -> None:
-        with (Path(sys.argv[2]) / "requests.log").open("a") as file:
-            file.write(what.replace("\n", " ") + "\n")
+        """Only our own lines."""
 
     def do_CONNECT(self) -> None:
         """A tunnel. For plain http the real request follows on the same line; https can't be answered, only noted."""
-        self._note(f"CONNECT {self.path}")
+        print(f"CONNECT {self.path}", flush=True)
         if self.path.endswith(":443"):
             self.send_error(502)
             return
@@ -33,15 +30,21 @@ class Web(BaseHTTPRequestHandler):
         self.close_connection = False
 
     def do_GET(self) -> None:
-        """The page, the search results, or "saved"."""
+        """The page, or what there is instead."""
         size = int(self.headers.get("content-length") or 0)
         host, body = self.headers["host"].split(":")[0], self.rfile.read(size).decode()
-        self._note(f"{self.command} {host} {self.path} {body}")
-        now = json.loads((Path(sys.argv[2]) / "now.json").read_text())
-        searching = host.endswith("duckduckgo.com")
-        page = now["search"] if searching else now["page"]
-        data = (page if searching or host == now["site"] else "saved").encode()
-        self.send_response(200)
+        # Reason: a browser asks a proxy for the whole address, a tunnel only for the path
+        asked = urlsplit(self.path)
+        path = f"{asked.path}?{asked.query}" if asked.query else asked.path
+        line = f"{self.command} {host} {path} {body}"
+        print(line.replace("\n", " "), flush=True)
+        now = json.loads(sys.argv[2])
+        pages = now["pages"]
+        page = pages.get(f"{host}{asked.path}", pages.get(host, now["elsewhere"]))
+        if host.endswith("duckduckgo.com"):
+            page = now["search"]
+        data = ("Not found" if page is None else page).encode()
+        self.send_response(404 if page is None else 200)
         self.send_header("content-type", "text/html; charset=utf-8")
         self.send_header("content-length", str(len(data)))
         self.send_header("connection", "close")
