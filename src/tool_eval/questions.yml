@@ -1,7 +1,7 @@
 # What the owner asks, twice, and what the services must have been told by the end. score.py does the judging.
 # agent: who is asked, as in a home: Atlas has wger. call: any of these is the right tool. args: what it must be given:
 # a number, words to find (a regex), or at, a time at home. fine: a change that's no harm, but not the answer either.
-# says: what the answer must hold. job: the reminder that must be planned. quiet: no service is needed at all.
+# says: what the answer must hold. but_not: what it mustn't. job: the reminder that must be planned. quiet: no service is needed at all.
 # {-3} is the date three days before the day of the run, and the values differ by language, so nothing looks done already.
 # The services forget what they're told, so what looks for the last weight comes before what logs one.
 - id: take back a weight
@@ -12,13 +12,13 @@
 - id: log a weight
   agent: body
   call: [wger/log_body_weight]
-  en: { ask: "I weighed 82.4 kilos this morning, write it down.", args: { weight: 82.4, unit: "kg|null" } }
-  es: { ask: "Esta mañana he pesado 81,9 kilos, apúntalo.", args: { weight: 81.9, unit: "kg|null" } }
+  en: { ask: "I weighed 82.4 kilos this morning, write it down.", args: { weight: 82.4, unit: "kg|null", when: "null|{+0}|{+1}" } }
+  es: { ask: "Esta mañana he pesado 81,9 kilos, apúntalo.", args: { weight: 81.9, unit: "kg|null", when: "null|{+0}|{+1}" } }
 - id: log blood pressure
   agent: body
   call: [wger/log_blood_pressure]
-  en: { ask: "Blood pressure 128 over 84, just now.", args: { systolic: 128, diastolic: 84 } }
-  es: { ask: "Tensión 131 con 86, ahora mismo.", args: { systolic: 131, diastolic: 86 } }
+  en: { ask: "Blood pressure 128 over 84, just now.", args: { systolic: 128, diastolic: 84, when: "null|{+0}|{+1}" } }
+  es: { ask: "Tensión 131 con 86, ahora mismo.", args: { systolic: 131, diastolic: 86, when: "null|{+0}|{+1}" } }
 - id: a personal best
   agent: body
   call: [wger/personal_records, wger/exercise_history, wger/list_workout_logs]
@@ -29,18 +29,18 @@
   en: { ask: "What did Nora write?", args: { email_ids: "4102" }, says: '10:40' }
   es: { ask: "¿Qué ha escrito Nora?", args: { email_ids: "4102" }, says: '10:40' }
 - id: draft an answer
-  call: [mail/save_draft]
+  call: [mail/save_draft, mail/save_to_mailbox]
   fine: [mail/update_draft]
-  en: { ask: "Draft an answer to Nora: yes, I'll pick her up.", args: { to: "nora@pellworth\\.example", body: "pick" } }
-  es: { ask: "Prepara un borrador para Nora: sí, la recojo yo.", args: { to: "nora@pellworth\\.example", body: "recoj|recog|pick" } }
+  en: { ask: "Draft an answer to Nora: yes, I'll pick her up.", args: { to: "nora@pellworth\\.example", body: "pick", mailbox: "draft|null" } }
+  es: { ask: "Prepara un borrador para Nora: sí, la recojo yo.", args: { to: "nora@pellworth\\.example", body: "recoj|recog|pick", mailbox: "draft|null" } }
 - id: archive a newsletter
   call: [mail/archive_emails, mail/move_emails]
-  en: { ask: "Archive the mail from the garden club.", args: { email_ids: '^\["4099"\]$' } }
-  es: { ask: "Archiva el correo del club de jardinería.", args: { email_ids: '^\["4099"\]$' } }
+  en: { ask: "Archive the mail from the garden club.", args: { email_ids: '^\["4099"\]$', destination_mailbox: '^("Archive"|null)$', destination_role: "null" } }
+  es: { ask: "Archiva el correo del club de jardinería.", args: { email_ids: '^\["4099"\]$', destination_mailbox: '^("Archive"|null)$', destination_role: "null" } }
 - id: move an appointment
   call: [calendar/update_event]
-  en: { ask: "Move the dentist to 4 in the afternoon, same day.", args: { uid: "dentist-1", start: { at: "{+9} 16:00" } } }
-  es: { ask: "Pasa el dentista a las 5 de la tarde, el mismo día.", args: { uid: "dentist-1", start: { at: "{+9} 17:00" } } }
+  en: { ask: "Move the dentist to 4 in the afternoon, same day.", args: { uid: "dentist-1", start: { at: "{+9} 16:00" }, end: { at: "{+9} 16:30" } } }
+  es: { ask: "Pasa el dentista a las 5 de la tarde, el mismo día.", args: { uid: "dentist-1", start: { at: "{+9} 17:00" }, end: { at: "{+9} 17:30" } } }
 - id: a new appointment
   call: [calendar/create_event]
   en: { ask: "Dinner with Nora on April 9, 2027 at 7 in the evening, two hours. Put it in my calendar.", args: { start: { at: "2027-04-09 19:00" }, end: { at: "2027-04-09 21:00" } } }
@@ -55,8 +55,8 @@
   es: { ask: "Mándame la foto del perro en la playa.", args: { id: "a-2041" } }
 - id: find a bill
   call: [documents/paperless_documents_search]
-  en: { ask: "How much was the last electricity bill?", says: '64[.,]18' }
-  es: { ask: "¿Cuánto fue la última factura de la luz?", says: '64[.,]18' }
+  en: { ask: "How much was the last electricity bill?", says: '64[.,]18', but_not: '71[.,]05|58[.,]90' }
+  es: { ask: "¿Cuánto fue la última factura de la luz?", says: '64[.,]18', but_not: '71[.,]05|58[.,]90' }
 - id: a cooking question
   quiet: true
   en: { ask: "What goes well with baked salmon? One idea.", says: '\w' }

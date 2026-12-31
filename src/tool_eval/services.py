@@ -12,6 +12,27 @@ from typing import Final, override
 
 type Json = str | int | float | bool | list[Json] | dict[str, Json] | None
 EMPTY: Final[Json] = {"ok": True, "result": []}
+NOT_YET: Final[Json] = {
+    "ok": False,
+    "error": {
+        "code": "CONFIRMATION_REQUIRED",
+        "message": "Requires confirm=true. This is a dry run, nothing was changed.",
+    },
+}
+
+
+def only_shows(tool: dict[str, Json], args: dict[str, Json]) -> bool:
+    """Whether this call only shows what it would do. Some tools want a confirm first, and some start as a dry run."""
+    match tool:
+        case {"inputSchema": {"properties": {"confirm": _, **others}}}:
+            match others.get("dryRun"):
+                case {"default": default}:
+                    dry = args.get("dryRun", default)
+                case _:
+                    dry = args.get("dryRun")
+            return args.get("confirm") is not True or dry is True
+        case _:
+            return False
 
 
 class Services(BaseHTTPRequestHandler):
@@ -64,9 +85,11 @@ class Services(BaseHTTPRequestHandler):
                 result = {"tools": self.world["tools"][service]}
             case "tools/call":
                 tool, args = given["name"], given.get("arguments", {})
-                call = {"tool": f"{service}/{tool}", "args": args}
+                known = {one["name"]: one for one in self.world["tools"][service]}
+                shows = only_shows(known.get(tool, {}), args)
+                call = {"tool": f"{service}/{tool}", "args": args, "preview": shows}
                 print(json.dumps(call), flush=True)
-                text = self._said(service, tool, args)
+                text = json.dumps(NOT_YET) if shows else self._said(service, tool, args)
                 result = {"content": [{"type": "text", "text": text}]}
             case _:
                 result = {}

@@ -13,10 +13,11 @@ LANGUAGES: Final[tuple[Language, ...]] = ("en", "es")
 
 
 class Call(BaseModel):
-    """One use of a service's tool, like mail/save_draft."""
+    """One use of a service's tool, like mail/save_draft. A preview changed nothing yet."""
 
     tool: str
     args: dict[str, JsonValue] = {}
+    preview: bool = False
 
 
 class At(BaseModel):
@@ -31,6 +32,7 @@ class Asked(BaseModel):
     ask: str
     args: dict[str, float | str | At] = {}
     says: str | None = None
+    but_not: str | None = None
     job: str | None = None
 
 
