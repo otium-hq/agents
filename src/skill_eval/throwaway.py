@@ -3,16 +3,17 @@
 from collections.abc import Generator
 from contextlib import contextmanager
 import json
-import subprocess  # nosec B404: only docker, with fixed arguments
+from pathlib import Path
 import time
 from typing import Final
 
 from pydantic import AwareDatetime, BaseModel, JsonValue
 
-from src.skill_eval.state import STATE, Setup, state
+from src.skill_eval.containers import docker
+from src.skill_eval.state import PROXY, STATE, Setup, state
 
 IMAGE: Final = (
-    "openclaw/openclaw@sha256:83932ec7d86b351263a7670bc2bb15614afbbefcfde7d77dc8189e481ab73e22"
+    "openclaw/openclaw@sha256:ef5b9c7f7fd52d93f7f72718cde5e51fb20b4c13cf8f2430380c6e367b30183d"
 )
 # Reason: never the name of a real home's container
 NAME: Final = "otium-conversations"
@@ -30,6 +31,8 @@ class PlannedJob(BaseModel):
 
     name: str
     schedule: _At
+    declarationKey: str | None = None  # noqa: N815  # the gateway's field name
+    nextRunAtMs: AwareDatetime | None = None  # noqa: N815
 
 
 class _Jobs(BaseModel):
@@ -61,20 +64,6 @@ class _Export(BaseModel):
     outputDir: str  # noqa: N815  # the gateway's field name
 
 
-def docker(*args: str, stdin: bytes | None = None, seconds: int = 120) -> str:
-    """Run docker, and stop at the first error."""
-    done = subprocess.run(  # noqa: S603  # nosec B603 B607
-        ["docker", *args],  # noqa: S607
-        input=stdin,
-        capture_output=True,
-        timeout=seconds,
-        check=False,
-    )
-    if done.returncode != 0:
-        raise RuntimeError(f"docker {args[:5]}: {done.stderr.decode()[-1500:]}")
-    return done.stdout.decode()
-
-
 def _openclaw(*args: str) -> str:
     command = ("exec", NAME, "node", "dist/index.js", *args)
     return docker(*command, seconds=TURN_S + 60).strip()
@@ -87,11 +76,20 @@ def _call(method: str, params: dict[str, JsonValue]) -> str:
 
 
 @contextmanager
-def throwaway(setup: Setup, user: str, first: str | None) -> Generator[None]:
-    """OpenClaw, ready to talk. user is USER.md; first is Mercury's BOOTSTRAP.md, if there's one."""
+def throwaway(
+    setup: Setup, hosts: Path, user: str, first: str | None
+) -> Generator[None]:
+    """OpenClaw, ready to talk. hosts comes from web_home.py. user is USER.md; first is Mercury's BOOTSTRAP.md, if there's one."""
     options = ["--name", NAME, "--network", setup.network, "-e", "TZ=America/Chicago"]
     # Reason: as in a real home. Without it OpenClaw asks telemetry.openclaw.ai for updates
     options += ["-e", "OPENCLAW_NO_AUTO_UPDATE=1"]
+    # Reason: the image's own check opens the database 5 s in, and a gateway that's still starting gives up when it's busy
+    options += ["--no-healthcheck"]
+    # Reason: the model isn't the web, so it's reached directly
+    names = ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy")
+    options += [part for name in names for part in ("-e", f"{name}={PROXY}")]
+    options += ["-e", "NO_PROXY=127.0.0.1", "-e", "no_proxy=127.0.0.1"]
+    options += ["-v", f"{hosts}:/etc/hosts:ro"]
     plugins = f"{(setup.files / 'plugins').resolve()}:/plugins:ro"
     docker("rm", "-f", "-v", NAME)  # from a run the power cut short
     docker("create", *options, "-v", plugins, IMAGE, "node", "dist/index.js", "gateway")
@@ -99,7 +97,11 @@ def throwaway(setup: Setup, user: str, first: str | None) -> Generator[None]:
         docker("cp", "-", f"{NAME}:/", stdin=state(setup, user, first))
         docker("start", NAME)
         ready = f"timeout {READY_S} sh -c 'until curl -sf 127.0.0.1:18789/readyz; do sleep 1; done'"
-        docker("exec", NAME, "sh", "-c", ready, seconds=READY_S + 30)
+        try:
+            docker("exec", NAME, "sh", "-c", ready, seconds=READY_S + 30)
+        except RuntimeError as error:
+            # Reason: the container is about to go, and its last words with it
+            raise RuntimeError(docker("logs", "--tail", "15", NAME)) from error
         yield
     finally:
         docker("rm", "-f", "-v", NAME)
@@ -151,10 +153,10 @@ def run_job(job: str) -> str:
     raise RuntimeError(f"the job took longer than {TURN_S} s")
 
 
-def one_time_jobs() -> list[PlannedJob]:
-    """Every job that runs once. OpenClaw has a nightly one of its own."""
+def planned_jobs() -> list[PlannedJob]:
+    """Every job but the nightly one that OpenClaw declares itself."""
     listed = _Jobs.model_validate_json(_openclaw("cron", "list", "--all", "--json"))
-    return [job for job in listed.jobs if job.schedule.at is not None]
+    return [job for job in listed.jobs if job.declarationKey is None]
 
 
 def read_file(agent: str, name: str) -> str | None:
@@ -176,3 +178,11 @@ def events(agent: str) -> list[str]:
         # Reason: a chat where nobody spoke is one empty line, and splitlines cuts at more than \n
         lines += [line for line in text.split("\n") if line]
     return lines
+
+
+def places_with(mark: str) -> list[str]:
+    """Where these words are now: files in the agents' folders, and "jobs" for a planned job."""
+    look = f"grep -rliF -- '{mark}' /{STATE}/workspace-* || true"
+    files = docker("exec", NAME, "sh", "-c", look).split()
+    jobs = _openclaw("cron", "list", "--all", "--json")
+    return files + (["jobs"] if mark.lower() in jobs.lower() else [])

@@ -9,20 +9,20 @@ import argparse
 from datetime import date, datetime, timedelta
 import logging
 from pathlib import Path
-import signal
 import subprocess  # nosec B404: only for its TimeoutExpired
-import sys
 import time
 from typing import Final
 
 from pydantic import BaseModel, TypeAdapter
 import yaml
 
-from src.skill_eval import throwaway as home
+from src.skill_eval import throwaway as home, web_home
+from src.skill_eval.containers import clean_up_when_stopped
 from src.skill_eval.ends import CHICAGO, End, Job, on_day
 from src.skill_eval.happened import arrives, tool_calls
 from src.skill_eval.intro import JOBS
 from src.skill_eval.score import failed
+from src.skill_eval.sites import SITES, WEB
 from src.skill_eval.starts import STARTS, Start, bootstrap_file, user_file
 from src.skill_eval.state import Setup
 
@@ -85,12 +85,13 @@ def _converse(
     replies = [home.run_job(jobs[start.runs])] if start.runs is not None else []
     began = datetime.now(CHICAGO)
     weekday = f"{day + timedelta(days=4):%A}"
-    replies += [
-        home.say(start.agent, chat, words.replace("{weekday}", weekday))
-        for words in conversation.turns
-    ]
+    forms: list[list[str]] = []
+    for words in conversation.turns:
+        said = home.say(start.agent, chat, words.replace("{weekday}", weekday))
+        replies.append(said)
+        forms.append(web_home.forms())
     events = home.events(start.agent)
-    planned = home.one_time_jobs()
+    planned = home.planned_jobs()
     end = End(
         replies=[arrives(reply, events) for reply in replies],
         files=_files(start.agent),
@@ -98,7 +99,13 @@ def _converse(
         jobs=[
             Job(name=job.name, at=job.schedule.at) for job in planned if job.schedule.at
         ],
+        repeats=[
+            Job(name=job.name, at=job.nextRunAtMs)
+            for job in planned
+            if job.schedule.at is None and job.nextRunAtMs
+        ],
         calls=tool_calls(events),
+        forms=forms,
         began=began,
     )
     return end, events
@@ -114,12 +121,17 @@ def _before_midnight() -> date:
 
 def _try(conversation: Conversation, number: int, setup: Setup, out: Path) -> Try:
     start = STARTS[conversation.id]
-    day = _before_midnight()
-    with home.throwaway(setup, user_file(start), bootstrap_file(start)):
+    # Reason: a page is the same on any day, so these needn't wait for the next one
+    on_a_page = conversation.id in SITES
+    day = datetime.now(CHICAGO).date() if on_a_page else _before_midnight()
+    with (
+        web_home.throwaway(setup.network, WEB) as hosts,
+        home.throwaway(setup, hosts, user_file(start), bootstrap_file(start)),
+    ):
         began = time.monotonic()
         end, events = _converse(conversation, start, day)
         seconds = time.monotonic() - began
-    if datetime.now(CHICAGO).date() != day:
+    if not on_a_page and datetime.now(CHICAGO).date() != day:
         raise RuntimeError("it went past midnight")
     (out / f"{conversation.id} {number}.events.jsonl").write_text("\n".join(events))
     wrong = failed(conversation.id, end, day)
@@ -135,8 +147,7 @@ def _try(conversation: Conversation, number: int, setup: Setup, out: Path) -> Tr
 
 def main() -> None:
     """Have every conversation that has a start here and isn't done yet."""
-    # Reason: a stopped run still has to delete its container
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
+    clean_up_when_stopped()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", type=Path)

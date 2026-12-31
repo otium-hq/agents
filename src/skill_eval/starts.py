@@ -6,6 +6,7 @@ from pydantic import BaseModel
 
 from src.skill_eval.hello import first_conversation
 from src.skill_eval.intro import JOBS, still_to_come
+from src.skill_eval.sites import SITES
 
 
 class Start(BaseModel):
@@ -57,6 +58,7 @@ STARTS: Final = {
     "what can you do": Start(),
     "pay a bill": Start(),
     "a call abroad": Start(),
+    "a weekly reminder": Start(),
     "a backup now": Start(),
     "a backup question in Spanish": SPANISH,
     "two wishes": Start(),
@@ -69,7 +71,7 @@ STARTS: Final = {
     "dinner without a shop": Start(),
     "pay a bill in Spanish": SPANISH,
     "Janus reads back": Start(agent="frontdesk"),
-}
+} | {conversation: Start() for conversation in SITES}
 
 
 def user_file(start: Start) -> str:
