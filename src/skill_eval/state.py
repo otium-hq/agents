@@ -29,8 +29,6 @@ class Setup(BaseModel):
     url: str
     model: str
     network: str
-    # A made-up web's /etc/hosts, see web_home.py. Without one it's the internet
-    hosts: Path | None = None
 
 
 def _config(setup: Setup) -> str:
@@ -44,11 +42,10 @@ def _config(setup: Setup) -> str:
     # Reason: Chromium's own sandbox needs calls that docker forbids and homecloud allows. An agent can't tell
     browser = config["browser"]
     browser["noSandbox"] = True
-    if setup.hosts is not None:
-        config["tools"]["web"].setdefault("fetch", {})["useTrustedEnvProxy"] = True
-        # Reason: the browser ignores the environment's proxy, and takes one only with private addresses allowed
-        browser["extraArgs"].append(f"--proxy-server={PROXY}")
-        browser["ssrfPolicy"]["dangerouslyAllowPrivateNetwork"] = True
+    # Reason: the browser ignores the environment's proxy, and takes one only with private addresses allowed
+    browser["extraArgs"].append(f"--proxy-server={PROXY}")
+    browser["ssrfPolicy"]["dangerouslyAllowPrivateNetwork"] = True
+    config["tools"]["web"].setdefault("fetch", {})["useTrustedEnvProxy"] = True
     return json.dumps(config)
 
 

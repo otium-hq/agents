@@ -13,7 +13,6 @@ class Start(BaseModel):
     """What's different at the start. to_come: what USER.md lists. runs: the job that goes off.
 
     greeted: the home already sent Mercury's first message. language: the phone's, as the home knows it.
-    web: a made-up one instead of the internet.
     """
 
     agent: str = "assistant"
@@ -23,7 +22,6 @@ class Start(BaseModel):
     to_come: list[str] = []
     jobs: list[str] = []
     runs: str | None = None
-    web: bool = False
 
 
 ALL: Final = list(JOBS)
@@ -73,7 +71,7 @@ STARTS: Final = {
     "dinner without a shop": Start(),
     "pay a bill in Spanish": SPANISH,
     "Janus reads back": Start(agent="frontdesk"),
-} | {conversation: Start(web=True) for conversation in SITES}
+} | {conversation: Start() for conversation in SITES}
 
 
 def user_file(start: Start) -> str:

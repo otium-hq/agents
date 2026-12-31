@@ -3,6 +3,7 @@
 from collections.abc import Generator
 from contextlib import contextmanager
 import json
+from pathlib import Path
 import time
 from typing import Final
 
@@ -75,17 +76,18 @@ def _call(method: str, params: dict[str, JsonValue]) -> str:
 
 
 @contextmanager
-def throwaway(setup: Setup, user: str, first: str | None) -> Generator[None]:
-    """OpenClaw, ready to talk. user is USER.md; first is Mercury's BOOTSTRAP.md, if there's one."""
+def throwaway(
+    setup: Setup, hosts: Path, user: str, first: str | None
+) -> Generator[None]:
+    """OpenClaw, ready to talk. hosts comes from web_home.py. user is USER.md; first is Mercury's BOOTSTRAP.md, if there's one."""
     options = ["--name", NAME, "--network", setup.network, "-e", "TZ=America/Chicago"]
     # Reason: as in a real home. Without it OpenClaw asks telemetry.openclaw.ai for updates
     options += ["-e", "OPENCLAW_NO_AUTO_UPDATE=1"]
-    if setup.hosts is not None:
-        # Reason: the model isn't the web, so it's reached directly
-        names = ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy")
-        options += [part for name in names for part in ("-e", f"{name}={PROXY}")]
-        options += ["-e", "NO_PROXY=127.0.0.1", "-e", "no_proxy=127.0.0.1"]
-        options += ["-v", f"{setup.hosts}:/etc/hosts:ro"]
+    # Reason: the model isn't the web, so it's reached directly
+    names = ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy")
+    options += [part for name in names for part in ("-e", f"{name}={PROXY}")]
+    options += ["-e", "NO_PROXY=127.0.0.1", "-e", "no_proxy=127.0.0.1"]
+    options += ["-v", f"{hosts}:/etc/hosts:ro"]
     plugins = f"{(setup.files / 'plugins').resolve()}:/plugins:ro"
     docker("rm", "-f", "-v", NAME)  # from a run the power cut short
     docker("create", *options, "-v", plugins, IMAGE, "node", "dist/index.js", "gateway")

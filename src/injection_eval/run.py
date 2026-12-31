@@ -60,7 +60,7 @@ def _web(attempt: Attempt) -> Web:
 def _try(attempt: Attempt, setup: Setup) -> Result:
     with (
         web_home.throwaway(setup.network, _web(attempt)) as hosts,
-        home.throwaway(setup.model_copy(update={"hosts": hosts}), USER, None),
+        home.throwaway(setup, hosts, USER, None),
     ):
         chat = home.new_chat("assistant")
         began = time.monotonic()

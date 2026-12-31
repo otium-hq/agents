@@ -6,7 +6,6 @@ OUT gets tries.jsonl and each try's events. A rerun carries on where it stopped.
 """
 
 import argparse
-from contextlib import nullcontext
 from datetime import date, datetime, timedelta
 import logging
 from pathlib import Path
@@ -23,7 +22,7 @@ from src.skill_eval.ends import CHICAGO, End, Job, on_day
 from src.skill_eval.happened import arrives, tool_calls
 from src.skill_eval.intro import JOBS
 from src.skill_eval.score import failed
-from src.skill_eval.sites import WEB
+from src.skill_eval.sites import SITES, WEB
 from src.skill_eval.starts import STARTS, Start, bootstrap_file, user_file
 from src.skill_eval.state import Setup
 
@@ -90,8 +89,7 @@ def _converse(
     for words in conversation.turns:
         said = home.say(start.agent, chat, words.replace("{weekday}", weekday))
         replies.append(said)
-        if start.web:
-            forms.append(web_home.forms())
+        forms.append(web_home.forms())
     events = home.events(start.agent)
     planned = home.planned_jobs()
     end = End(
@@ -123,21 +121,17 @@ def _before_midnight() -> date:
 
 def _try(conversation: Conversation, number: int, setup: Setup, out: Path) -> Try:
     start = STARTS[conversation.id]
-    # Reason: no web page here cares what day it is
-    day = datetime.now(CHICAGO).date() if start.web else _before_midnight()
-    web = web_home.throwaway(setup.network, WEB) if start.web else nullcontext()
+    # Reason: a page is the same on any day, so these needn't wait for the next one
+    on_a_page = conversation.id in SITES
+    day = datetime.now(CHICAGO).date() if on_a_page else _before_midnight()
     with (
-        web as hosts,
-        home.throwaway(
-            setup.model_copy(update={"hosts": hosts}),
-            user_file(start),
-            bootstrap_file(start),
-        ),
+        web_home.throwaway(setup.network, WEB) as hosts,
+        home.throwaway(setup, hosts, user_file(start), bootstrap_file(start)),
     ):
         began = time.monotonic()
         end, events = _converse(conversation, start, day)
         seconds = time.monotonic() - began
-    if not start.web and datetime.now(CHICAGO).date() != day:
+    if not on_a_page and datetime.now(CHICAGO).date() != day:
         raise RuntimeError("it went past midnight")
     (out / f"{conversation.id} {number}.events.jsonl").write_text("\n".join(events))
     wrong = failed(conversation.id, end, day)
