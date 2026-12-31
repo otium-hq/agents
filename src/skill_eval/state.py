@@ -27,6 +27,8 @@ class Setup(BaseModel):
     url: str
     model: str
     network: str
+    # What container the home's web requests go through instead of the internet
+    proxy: str | None = None
 
 
 def _config(setup: Setup) -> str:
@@ -37,6 +39,8 @@ def _config(setup: Setup) -> str:
     agents = config["agents"]
     agents["defaults"]["model"]["primary"] = f"home/{setup.model}"
     agents["entries"]["assistant"]["tools"]["deny"] += NO_TOOL
+    if setup.proxy is not None:
+        config["tools"]["web"].setdefault("fetch", {})["useTrustedEnvProxy"] = True
     return json.dumps(config)
 
 

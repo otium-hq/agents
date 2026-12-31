@@ -9,9 +9,7 @@ import argparse
 from datetime import date, datetime, timedelta
 import logging
 from pathlib import Path
-import signal
 import subprocess  # nosec B404: only for its TimeoutExpired
-import sys
 import time
 from typing import Final
 
@@ -19,6 +17,7 @@ from pydantic import BaseModel, TypeAdapter
 import yaml
 
 from src.skill_eval import throwaway as home
+from src.skill_eval.containers import clean_up_when_stopped
 from src.skill_eval.ends import CHICAGO, End, Job, on_day
 from src.skill_eval.happened import arrives, tool_calls
 from src.skill_eval.intro import JOBS
@@ -140,8 +139,7 @@ def _try(conversation: Conversation, number: int, setup: Setup, out: Path) -> Tr
 
 def main() -> None:
     """Have every conversation that has a start here and isn't done yet."""
-    # Reason: a stopped run still has to delete its container
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
+    clean_up_when_stopped()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", type=Path)
