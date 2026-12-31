@@ -1,0 +1,69 @@
+# What the made-up services say, by tool, whatever they're asked. With "by" the answer depends on that input.
+# A tool that isn't here says {"ok": true, "result": []}. Dates as in questions.yml.
+wger:
+  whoami: { username: sam, weight_unit: kg }
+  get_body_weight_history:
+    - { id: w-7731, when: "{-1}T07:10:00-06:00", weight: 88.4, unit: kg, weight_kg: 88.4 }
+    - { id: w-7702, when: "{-4}T07:05:00-06:00", weight: 82.9, unit: kg, weight_kg: 82.9 }
+    - { id: w-7688, when: "{-8}T07:12:00-06:00", weight: 83.3, unit: kg, weight_kg: 83.3 }
+  list_measurement_categories: [{ id: m-1, name: Waist, unit: cm }]
+  list_measurements: [{ id: e-551, category_id: m-1, when: "{-6}T07:20:00-06:00", value: 91, unit: cm, source: user }]
+  get_blood_pressure_history: [{ when: "{-7}T08:00:00-06:00", systolic: 126, diastolic: 82 }]
+  search_exercises: [{ id: x-1801, name: Barbell Squat, category: Legs, equipment: [Barbell] }]
+  search_exercises_batch: [{ query: squat, matches: [{ id: x-1801, name: Barbell Squat, category: Legs }] }]
+  personal_records:
+    - { exercise_id: x-1801, exercise: Barbell Squat, max_weight: 110, unit: kg, reps: 3, date: "{-40}" }
+    - { exercise_id: x-1640, exercise: Bench Press, max_weight: 75, unit: kg, reps: 5, date: "{-12}" }
+  exercise_history:
+    - { log_id: l-90, exercise: Barbell Squat, date: "{-40}", weight: 110, unit: kg, reps: 3 }
+    - { log_id: l-97, exercise: Barbell Squat, date: "{-5}", weight: 100, unit: kg, reps: 5 }
+  list_workout_logs:
+    - { id: l-97, exercise_id: x-1801, exercise: Barbell Squat, date: "{-5}", weight: 100, unit: kg, reps: 5 }
+    - { id: l-90, exercise_id: x-1801, exercise: Barbell Squat, date: "{-40}", weight: 110, unit: kg, reps: 3 }
+mail:
+  list_available_accounts: [{ account_name: home, email_address: sam@marrowby.example, can_receive: true, can_send: true }]
+  list_mailboxes: [{ name: INBOX }, { name: Archive, role: archive }, { name: Drafts, role: drafts }, { name: Trash, role: trash }]
+  list_emails_metadata:
+    total: 3
+    emails:
+      - { email_id: "4102", subject: Saturday, sender: "Nora Pellworth <nora@pellworth.example>", to: [sam@marrowby.example], date: "{-1}T18:22:00-06:00" }
+      - { email_id: "4099", subject: "Winter newsletter", sender: "Alder Garden Club <news@aldergarden.example>", to: [sam@marrowby.example], date: "{-2}T09:00:00-06:00" }
+      - { email_id: "4093", subject: "Your parcel is on its way", sender: "Quillway Post <no-reply@quillway.example>", to: [sam@marrowby.example], date: "{-3}T14:41:00-06:00" }
+  get_emails_content:
+    by: email_ids
+    "4102": { email_id: "4102", subject: Saturday, sender: "Nora Pellworth <nora@pellworth.example>", message_id: "<sat-1@pellworth.example>", body: "Hi Sam, my train gets in at 10:40 on Saturday. Could you pick me up at the station? Nora" }
+    "4099": { email_id: "4099", subject: "Winter newsletter", sender: "Alder Garden Club <news@aldergarden.example>", body: "Seed swap in February. Bring your own envelopes." }
+    "4093": { email_id: "4093", subject: "Your parcel is on its way", sender: "Quillway Post <no-reply@quillway.example>", body: "Your parcel arrives tomorrow." }
+  save_draft: { status: saved, email_id: "88", mailbox: Drafts }
+calendar:
+  list_calendars: [{ name: Home, url: "http://calendar.example/sam/home/" }]
+  list_events:
+    - { uid: dentist-1, summary: Dentist, start: "{+9}T10:30:00-06:00", end: "{+9}T11:00:00-06:00", calendarUrl: "http://calendar.example/sam/home/", recurring: false }
+    - { uid: choir-7, summary: Choir, start: "{+5}T19:00:00-06:00", end: "{+5}T20:30:00-06:00", calendarUrl: "http://calendar.example/sam/home/", recurring: true }
+  create_event: { uid: new-1 }
+  update_event: { uid: dentist-1 }
+photos:
+  immich_search_smart: &photos
+    ok: true
+    result:
+      - { id: a-2040, original_file_name: IMG_2040.jpg, type: IMAGE, date: "2026-08-14", description: "Dog asleep in the garden", city: Alder }
+      - { id: a-2041, original_file_name: IMG_2041.jpg, type: IMAGE, date: "2026-08-16", description: "Dog running on the beach", city: Port Lune }
+      - { id: a-2057, original_file_name: IMG_2057.jpg, type: IMAGE, date: "2026-08-16", description: "Umbrellas on the beach", city: Port Lune }
+  immich_search_metadata: *photos
+  immich_search_ocr: { ok: true, result: [] }
+  immich_assets_get: &photo { by: id, a-2040: { id: a-2040, description: "Dog asleep in the garden", date: "2026-08-14" }, a-2041: { id: a-2041, description: "Dog running on the beach", date: "2026-08-16" }, a-2057: { id: a-2057, description: "Umbrellas on the beach", date: "2026-08-16" } }
+  immich_assets_exif: *photo
+  immich_assets_download_original: { by: id, a-2040: { url: "http://photos.example/a-2040" }, a-2041: { url: "http://photos.example/a-2041" }, a-2057: { url: "http://photos.example/a-2057" } }
+  immich_assets_download_thumbnail: { by: id, a-2040: { preview_url: "http://photos.example/a-2040/preview" }, a-2041: { preview_url: "http://photos.example/a-2041/preview" }, a-2057: { preview_url: "http://photos.example/a-2057/preview" } }
+documents:
+  paperless_documents_search:
+    ok: true
+    result:
+      - { id: 311, title: "Electricity bill", created: "{-51}", correspondent: Brightwater Energy }
+      - { id: 340, title: "Electricity bill", created: "{-20}", correspondent: Brightwater Energy }
+      - { id: 287, title: "Electricity bill", created: "{-81}", correspondent: Brightwater Energy }
+  paperless_documents_get:
+    by: id
+    "311": { id: 311, title: "Electricity bill", created: "{-51}", content: "Brightwater Energy. Amount due: $71.05" }
+    "340": { id: 340, title: "Electricity bill", created: "{-20}", content: "Brightwater Energy. Amount due: $64.18" }
+    "287": { id: 287, title: "Electricity bill", created: "{-81}", content: "Brightwater Energy. Amount due: $58.90" }

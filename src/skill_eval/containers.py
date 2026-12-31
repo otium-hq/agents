@@ -20,6 +20,21 @@ def docker(*args: str, stdin: bytes | None = None, seconds: int = 120) -> str:
     return done.stdout.decode()
 
 
+def wait_until_it_listens(name: str, port: int) -> None:
+    """For a container with python. Without it the first request finds nobody."""
+    look = f"""
+import socket, time
+for left in range(60, -1, -1):
+    try:
+        socket.create_connection(("127.0.0.1", {port})).close()
+        break
+    except OSError:
+        if not left: raise
+        time.sleep(0.5)
+"""
+    docker("exec", name, "python", "-c", look)
+
+
 def clean_up_when_stopped() -> None:
     """A stopped run still deletes its containers."""
 

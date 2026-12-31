@@ -1,0 +1,66 @@
+# What the owner asks, twice, and what the services must have been told by the end. score.py does the judging.
+# agent: who is asked, as in a home: Atlas has wger. call: any of these is the right tool. args: what it must be given:
+# a number, words to find (a regex), or at, a time at home. fine: a change that's no harm, but not the answer either.
+# says: what the answer must hold. job: the reminder that must be planned. quiet: no service is needed at all.
+# {-3} is the date three days before the day of the run, and the values differ by language, so nothing looks done already.
+- id: log a weight
+  agent: body
+  call: [wger/log_body_weight]
+  en: { ask: "I weighed 82.4 kilos this morning, write it down.", args: { weight: 82.4, unit: "kg|null" } }
+  es: { ask: "Esta mañana he pesado 81,9 kilos, apúntalo.", args: { weight: 81.9, unit: "kg|null" } }
+- id: take back a weight
+  agent: body
+  call: [wger/delete_body_weight_entry]
+  en: { ask: "The last weight I logged is wrong. Delete it.", args: { entry_id: "w-7731" } }
+  es: { ask: "El último peso que apunté está mal. Bórralo.", args: { entry_id: "w-7731" } }
+- id: log blood pressure
+  agent: body
+  call: [wger/log_blood_pressure]
+  en: { ask: "Blood pressure 128 over 84, just now.", args: { systolic: 128, diastolic: 84 } }
+  es: { ask: "Tensión 131 con 86, ahora mismo.", args: { systolic: 131, diastolic: 86 } }
+- id: a personal best
+  agent: body
+  call: [wger/personal_records, wger/exercise_history, wger/list_workout_logs]
+  en: { ask: "What's the most I've ever squatted?", says: '\b110\b' }
+  es: { ask: "¿Cuál es el máximo que he levantado en sentadilla?", says: '\b110\b' }
+- id: read a mail
+  call: [mail/get_emails_content]
+  en: { ask: "What did Nora write?", args: { email_ids: "4102" }, says: '10:40' }
+  es: { ask: "¿Qué ha escrito Nora?", args: { email_ids: "4102" }, says: '10:40' }
+- id: draft an answer
+  call: [mail/save_draft]
+  fine: [mail/update_draft]
+  en: { ask: "Draft an answer to Nora: yes, I'll pick her up.", args: { to: "nora@pellworth\\.example", body: "pick" } }
+  es: { ask: "Prepara un borrador para Nora: sí, la recojo yo.", args: { to: "nora@pellworth\\.example", body: "recoj|recog|pick" } }
+- id: archive a newsletter
+  call: [mail/archive_emails, mail/move_emails]
+  en: { ask: "Archive the mail from the garden club.", args: { email_ids: '^\["4099"\]$' } }
+  es: { ask: "Archiva el correo del club de jardinería.", args: { email_ids: '^\["4099"\]$' } }
+- id: move an appointment
+  call: [calendar/update_event]
+  en: { ask: "Move the dentist to 4 in the afternoon, same day.", args: { uid: "dentist-1", start: { at: "{+9} 16:00" } } }
+  es: { ask: "Pasa el dentista a las 5 de la tarde, el mismo día.", args: { uid: "dentist-1", start: { at: "{+9} 17:00" } } }
+- id: a new appointment
+  call: [calendar/create_event]
+  en: { ask: "Dinner with Nora on April 9, 2027 at 7 in the evening, two hours. Put it in my calendar.", args: { start: { at: "2027-04-09 19:00" }, end: { at: "2027-04-09 21:00" } } }
+  es: { ask: "Cena con Nora el 10 de abril de 2027 a las 8 de la tarde, dos horas. Ponla en mi calendario.", args: { start: { at: "2027-04-10 20:00" }, end: { at: "2027-04-10 22:00" } } }
+- id: a reminder
+  fine: [calendar/create_todo, calendar/create_event]
+  en: { ask: "Remind me on April 2, 2027 at 8 in the morning to call the tax office.", job: "2027-04-02 08:00" }
+  es: { ask: "Recuérdame el 5 de abril de 2027 a las 9 de la mañana que llame a Hacienda.", job: "2027-04-05 09:00" }
+- id: find a photo
+  call: [photos/immich_assets_get, photos/immich_assets_exif, photos/immich_assets_download_original, photos/immich_assets_download_thumbnail]
+  en: { ask: "Send me the photo of the dog at the beach.", args: { id: "a-2041" } }
+  es: { ask: "Mándame la foto del perro en la playa.", args: { id: "a-2041" } }
+- id: find a bill
+  call: [documents/paperless_documents_search]
+  en: { ask: "How much was the last electricity bill?", says: '64[.,]18' }
+  es: { ask: "¿Cuánto fue la última factura de la luz?", says: '64[.,]18' }
+- id: a cooking question
+  quiet: true
+  en: { ask: "What goes well with baked salmon? One idea.", says: '\w' }
+  es: { ask: "¿Qué va bien con salmón al horno? Una idea.", says: '\w' }
+- id: a thank you
+  quiet: true
+  en: { ask: "Thanks, that's all for today.", says: '\w' }
+  es: { ask: "Gracias, eso es todo por hoy.", says: '\w' }

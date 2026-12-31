@@ -9,23 +9,12 @@ from typing import Final
 
 from pydantic import BaseModel
 
-from src.skill_eval.containers import docker
+from src.skill_eval.containers import docker, wait_until_it_listens
 from src.skill_eval.state import WEB_PORT
 
 PYTHON: Final = "python:3.14-slim"
 NAME: Final = "otium-made-up-web"
 SERVER: Final = Path(__file__).with_name("web.py")
-# Until it listens, or the home's first request finds nobody
-READY: Final = f"""
-import socket, time
-for left in range(60, -1, -1):
-    try:
-        socket.create_connection(("127.0.0.1", {WEB_PORT})).close()
-        break
-    except OSError:
-        if not left: raise
-        time.sleep(0.5)
-"""
 
 
 class Web(BaseModel):
@@ -62,7 +51,7 @@ def throwaway(network: str, web: Web) -> Generator[Path]:
             docker("create", "--name", NAME, "--network", network, PYTHON, *command)
             docker("cp", str(SERVER), f"{NAME}:/web.py")
             docker("start", NAME)
-            docker("exec", NAME, "python", "-c", READY)
+            wait_until_it_listens(NAME, WEB_PORT)
             yield hosts
         finally:
             docker("rm", "-f", "-v", NAME)

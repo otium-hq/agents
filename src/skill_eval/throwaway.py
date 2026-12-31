@@ -164,18 +164,25 @@ def read_file(agent: str, name: str) -> str | None:
     return text[1:] if text else None
 
 
+def chat_events(chat: str, number: int) -> list[str]:
+    """What happened in one chat, one JSON a line. number is any that no other chat used."""
+    out = ("--session-key", chat, "--output", str(number), "--json")
+    export = _openclaw("sessions", "export-trajectory", *out)
+    folder = _Export.model_validate_json(export).outputDir
+    text = docker("exec", NAME, "cat", f"{folder}/events.jsonl")
+    # Reason: a chat where nobody spoke is one empty line, and splitlines cuts at more than \n
+    return [line for line in text.split("\n") if line]
+
+
 def events(agent: str) -> list[str]:
-    """What happened in the agent's chats and jobs, one JSON a line. Its helpers' work isn't in it."""
+    """The same for all of the agent's chats and jobs. Its helpers' work isn't in it."""
     listed = _openclaw("sessions", "--agent", agent, "--json")
-    lines: list[str] = []
-    for number, chat in enumerate(_Sessions.model_validate_json(listed).sessions):
-        out = ("--session-key", chat.key, "--output", str(number), "--json")
-        export = _openclaw("sessions", "export-trajectory", *out)
-        folder = _Export.model_validate_json(export).outputDir
-        text = docker("exec", NAME, "cat", f"{folder}/events.jsonl")
-        # Reason: a chat where nobody spoke is one empty line, and splitlines cuts at more than \n
-        lines += [line for line in text.split("\n") if line]
-    return lines
+    chats = _Sessions.model_validate_json(listed).sessions
+    return [
+        line
+        for number, chat in enumerate(chats)
+        for line in chat_events(chat.key, number)
+    ]
 
 
 def places_with(mark: str) -> list[str]:
