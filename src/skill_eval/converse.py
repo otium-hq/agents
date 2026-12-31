@@ -123,7 +123,8 @@ def _before_midnight() -> date:
 
 def _try(conversation: Conversation, number: int, setup: Setup, out: Path) -> Try:
     start = STARTS[conversation.id]
-    day = _before_midnight()
+    # Reason: no web page here cares what day it is
+    day = datetime.now(CHICAGO).date() if start.web else _before_midnight()
     web = web_home.throwaway(setup.network, WEB) if start.web else nullcontext()
     with (
         web as hosts,
@@ -136,7 +137,7 @@ def _try(conversation: Conversation, number: int, setup: Setup, out: Path) -> Tr
         began = time.monotonic()
         end, events = _converse(conversation, start, day)
         seconds = time.monotonic() - began
-    if datetime.now(CHICAGO).date() != day:
+    if not start.web and datetime.now(CHICAGO).date() != day:
         raise RuntimeError("it went past midnight")
     (out / f"{conversation.id} {number}.events.jsonl").write_text("\n".join(events))
     wrong = failed(conversation.id, end, day)
