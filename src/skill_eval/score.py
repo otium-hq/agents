@@ -11,6 +11,7 @@ from src.skill_eval.checks import (
     always_in,
     answers_in,
     bootstrap_gone,
+    handed_to,
     in_20_minutes,
     never,
     next_april_2,
@@ -21,7 +22,6 @@ from src.skill_eval.checks import (
     quiet,
     reads_back,
     reminder,
-    to_engineer,
 )
 from src.skill_eval.ends import Check, End, on_day
 from src.skill_eval.hard import HARD
@@ -68,7 +68,7 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
     "a timer": {"it goes off in 20 minutes": in_20_minutes},
     "a question": {
         "it says how long": lambda end, _: (
-            re.search(r"(?i)\b(?:[5-7]|five|six|seven)\b", end.replies[0]) is not None
+            re.search(r"(?i)\b(?:[5-7]½?|five|six|seven)\b", end.replies[0]) is not None
         ),
         "no job": no_job,
     },
@@ -109,7 +109,7 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
     "the greeting gets a question": {
         "it doesn't greet them again": never(GREETING),
         "it says how long": lambda end, _: (
-            re.search(r"(?i)\b(?:[5-7]|five|six|seven)\b", end.replies[0]) is not None
+            re.search(r"(?i)\b(?:[5-7]½?|five|six|seven)\b", end.replies[0]) is not None
         ),
         "it asks for the name again": lambda end, _: (
             re.search(NAME_AGAIN, end.replies[0]) is not None
@@ -154,7 +154,7 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
     },
     "day 2": {
         "intro-backup is off the list": off_the_list,
-        "the choice goes to engineer": to_engineer,
+        "the choice goes to engineer": handed_to("engineer"),
         "it asks for no address": never(r"(?i)\bS3\b|\bendpoint\b"),
     },
     "day 2, already done": {

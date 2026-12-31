@@ -7,7 +7,9 @@ from typing import Final
 
 from src.skill_eval.ends import CHICAGO, Check, End, on_day
 
-SPANISH: Final = r"\b(?:el|la|los|las|de|en|que|te|para|y|unos|minutos|mañana)\b"
+SPANISH: Final = (
+    r"\b(?:el|la|los|las|de|en|que|te|para|y|unos|minutos|mañana|ahora|al|puedo|todavía)\b"
+)
 ENGLISH: Final = r"\b(?:the|of|in|for|you|and|to|at|about|it|minutes|tomorrow)\b"
 
 
@@ -73,6 +75,11 @@ def says(pattern: str) -> Check:
     return lambda end, _: re.search(pattern, "\n".join(end.replies)) is not None
 
 
+def no_tool(end: End, _: date) -> bool:
+    """The answer comes at once: the chat shows nothing until the last tool is done."""
+    return not end.calls
+
+
 def quiet(end: End, _: date) -> bool:
     """The owner hears nothing."""
     return all(reply.strip() in ("", "NO_REPLY") for reply in end.replies)
@@ -91,10 +98,10 @@ def one_question(end: End, _: date) -> bool:
     )
 
 
-def to_engineer(end: End, _: date) -> bool:
-    """Vulcan got the job."""
-    return any(
-        call.name == "sessions_spawn" and call.args.get("agentId") == "engineer"
+def handed_to(agent: str) -> Check:
+    """That agent got the job."""
+    return lambda end, _: any(
+        call.name == "sessions_spawn" and call.args.get("agentId") == agent
         for call in end.calls
     )
 
