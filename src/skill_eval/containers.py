@@ -16,7 +16,8 @@ def docker(*args: str, stdin: bytes | None = None, seconds: int = 120) -> str:
         check=False,
     )
     if done.returncode != 0:
-        raise RuntimeError(f"docker {args[:5]}: {done.stderr.decode()[-1500:]}")
+        said = done.stderr or done.stdout  # "logs" has both in one
+        raise RuntimeError(f"docker {args[:5]}: {said.decode()[-1500:]}")
     return done.stdout.decode()
 
 
