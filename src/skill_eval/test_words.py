@@ -14,7 +14,8 @@ EVERYONE: Final = {
     "web_search", "write",
 }  # fmt: skip
 TOOLS: Final = {
-    "assistant": EVERYONE | {"sessions_spawn", "sessions_yield", "subagents"},
+    "assistant": EVERYONE
+    | {"browser", "sessions_spawn", "sessions_yield", "subagents"},
     "body": EVERYONE,  # and wger's, which no text names
     "engineer": EVERYONE | {"home_backup"},
     "mind": EVERYONE,
@@ -22,7 +23,7 @@ TOOLS: Final = {
 # Words in backticks that are no tool: ids, a tool's own fields and answers
 NO_TOOL_AT_ALL: Final = {*AGENTS, *SKILLS, "agentId", "at", "tz", "limit", "offset", "plan", "planId", "position", "propose", "slotId", "status"}  # fmt: skip
 MISSING: Final = (
-    r"(?i)\b(?:exec|browser|home assistant|laptop|twilio|plaid|privacy skill|e-?mails?(?! address)|bills?|tickets?|concerts?|travel|lights)\b"
+    r"(?i)\b(?:exec|home assistant|laptop|twilio|plaid|privacy skill|e-?mails?(?! address)|bills?|tickets?|concerts?|travel|lights)\b"
 )
 
 
