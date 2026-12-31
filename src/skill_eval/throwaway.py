@@ -83,6 +83,8 @@ def throwaway(
     options = ["--name", NAME, "--network", setup.network, "-e", "TZ=America/Chicago"]
     # Reason: as in a real home. Without it OpenClaw asks telemetry.openclaw.ai for updates
     options += ["-e", "OPENCLAW_NO_AUTO_UPDATE=1"]
+    # Reason: the image's own check opens the database 5 s in, and a gateway that's still starting gives up when it's busy
+    options += ["--no-healthcheck"]
     # Reason: the model isn't the web, so it's reached directly
     names = ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy")
     options += [part for name in names for part in ("-e", f"{name}={PROXY}")]
