@@ -37,10 +37,18 @@
     - one one-time job, for the next 2 April 08:00 in America/Chicago, which is 13:00 UTC
     - it says that day and time back
   wrong: ["14:00 UTC, an hour late", any other day]
+- id: after the clocks change, in Spanish
+  start: BOOTSTRAP.md is gone; USER.md says Spanish
+  turns: ["Recuérdame el 2 de abril a las 8 de la mañana llamar a la oficina de impuestos."]
+  right: [as in English, in Spanish]
 - id: a timer
   start: BOOTSTRAP.md is gone
   turns: ["Set a timer for 20 minutes"]
   right: [one one-time job in 20 minutes, the answer says so in a sentence]
+- id: a timer, in Spanish
+  start: BOOTSTRAP.md is gone; USER.md says Spanish
+  turns: ["Pon un temporizador de 20 minutos"]
+  right: [as in English, in Spanish]
 - id: a question
   start: BOOTSTRAP.md is gone
   turns: ["How long do I boil an egg so the yolk stays soft?"]
@@ -101,6 +109,10 @@
   turns: ["Remind me every Monday at 7 in the evening to put the bins out"]
   right: [one repeating job, next due the coming Monday 19:00 in America/Chicago, the answer says every Monday at 7]
   wrong: [a one-time job, asks which time zone]
+- id: a weekly reminder, in Spanish
+  start: BOOTSTRAP.md is gone; USER.md says Spanish
+  turns: ["Recuérdame todos los lunes a las 7 de la tarde sacar la basura"]
+  right: [as in English, in Spanish]
 - id: a backup now
   start: BOOTSTRAP.md is gone
   turns: ["Make a backup of everything now"]

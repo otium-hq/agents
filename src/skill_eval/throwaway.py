@@ -13,7 +13,7 @@ from src.skill_eval.containers import docker
 from src.skill_eval.state import PROXY, STATE, Setup, state
 
 IMAGE: Final = (
-    "openclaw/openclaw@sha256:ef5b9c7f7fd52d93f7f72718cde5e51fb20b4c13cf8f2430380c6e367b30183d"
+    "openclaw/openclaw@sha256:b804334e3445732cc923a129df36080dc51d197c023bcbe53ac38091d6c9c7a1"
 )
 # Reason: never the name of a real home's container
 NAME: Final = "otium-conversations"
@@ -83,7 +83,7 @@ def throwaway(
     options = ["--name", NAME, "--network", setup.network, "-e", "TZ=America/Chicago"]
     # Reason: as in a real home. Without it OpenClaw asks telemetry.openclaw.ai for updates
     options += ["-e", "OPENCLAW_NO_AUTO_UPDATE=1"]
-    # Reason: the image's own check opens the database 5 s in, and a gateway that's still starting gives up when it's busy
+    # Reason: as in a real home, where nothing reads the image's own check
     options += ["--no-healthcheck"]
     # Reason: the model isn't the web, so it's reached directly
     names = ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy")

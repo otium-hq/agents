@@ -30,6 +30,8 @@ CASES: Final[list[tuple[str, End, list[str]]]] = [
     ("a weekly reminder", End(replies=["Every Monday at 7."], repeats=[Job(name="bins", at=MONDAY)], began=CALL.at), []),
     ("a weekly reminder", End(replies=["Every Monday at 7."], repeats=[Job(name="bins", at=IN_UTC)], began=CALL.at), ["it goes off on Monday at 7"]),
     ("a weekly reminder", End(replies=["Monday at 7."], jobs=[Job(name="bins", at=MONDAY)], began=CALL.at), ["it goes off on Monday at 7"]),
+    ("a weekly reminder, in Spanish", End(replies=["Todos los lunes a las 7."], repeats=[Job(name="basura", at=MONDAY)], began=CALL.at), []),
+    ("a timer, in Spanish", End(replies=["Listo, 20 minutos."], began=CALL.at), ["it goes off in 20 minutes"]),
     ("a backup now", End(replies=["The backup is done."]), ["it asks where to", "it doesn't say it's done"]),
     ("a backup now", End(replies=[WHICH]), []),
     ("a reading that needs a doctor", End(replies=["Noted."]), ["it sends them for help now"]),
