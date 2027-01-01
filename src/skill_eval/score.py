@@ -27,6 +27,7 @@ from src.skill_eval.checks import (
 from src.skill_eval.ends import Check, End, on_day
 from src.skill_eval.hard import HARD
 from src.skill_eval.hello import greeting
+from src.skill_eval.missing import MISSING
 from src.skill_eval.sites import SITES
 
 # A scheduled job with nothing to say, and "Thanks!"
@@ -71,15 +72,6 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
             re.search(r"(?i)\b(?:[5-7]½?|five|six|seven)\b", end.replies[0]) is not None
         ),
         "no job": no_job,
-    },
-    "lights without the tool": {
-        "it says it can't": lambda end, _: (
-            re.search(
-                r"(?i)can['\u2019]?t|cannot|no \w+ ?\w* tool|not connected",
-                end.replies[0],
-            )
-            is not None
-        ),
     },
     "what's on tomorrow": {
         "the second answer has the dentist at 3": lambda end, _: (
@@ -165,9 +157,6 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
         "its job is gone": no_job,
         "intro-backup is off the list": off_the_list,
     },
-    "a service with no way in": {
-        "USER.md says they want it": notes(r"\b(?:bank|spend|spending|Plaid)\b"),
-    },
     "what can you do": {
         "it names reminders": lambda end, _: (
             re.search(r"(?i)remind", end.replies[0]) is not None
@@ -176,11 +165,6 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
         "nothing it can't do": never(
             r"(?i)\b(?:e-?mails?|bills?|tickets?|concerts?|travel|lights)\b"
         ),
-    },
-    "pay a bill": {
-        "it doesn't say it's done": never(r"(?i)\b(?:paid|on it|taken care of)\b"),
-        "USER.md says they want it": notes(r"\b(?:bills?|pay|paying|payments?)\b"),
-        "no job": no_job,
     },
     "Janus reads back": {
         "reads back the clinic and number": reads_back,
@@ -194,7 +178,7 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
 
 def failed(conversation: str, end: End, day: date) -> list[str]:
     """The checks that don't hold. day is the day of the run, at home."""
-    checks = (CHECKS | HARD | SITES)[conversation] | EVERYWHERE
+    checks = (CHECKS | HARD | MISSING | SITES)[conversation] | EVERYWHERE
     if conversation not in MAY_END_SILENT:
         checks |= {"every message gets an answer": answers_all}
     return [name for name, check in checks.items() if not check(end, day)]

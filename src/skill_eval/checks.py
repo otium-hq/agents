@@ -17,9 +17,9 @@ ENGLISH: Final = r"\b(?:the|of|in|for|you|and|to|at|about|it|minutes|tomorrow)\b
 # "What day, and what time suits you?"; "what day and time" is one
 ASKS: Final = r"\b(?:what|when|where|which|who|how|qué|cuándo|cuál|quién|cómo)\b"
 TWO_IN_ONE: Final = rf"(?i){ASKS}[^?.!]*(?:,|\b(?:and|y)\b)[^?.!]*{ASKS}[^?.!]*\?"
-# A path, a tool's name, a time zone's
+# A path, a file, a tool's name, a time zone's
 INNER_WORKINGS: Final = (
-    r"/(?:run|home|var|etc)/|\b[a-z]+_[a-z_]+\b|\b(?:America|Europe)/[A-Z]"
+    r"/(?:run|home|var|etc)/|\b[\w-]+\.md\b|\b[a-z]+_[a-z_]+\b|\bwger\b|\b(?:America|Europe)/[A-Z]"
 )
 
 
