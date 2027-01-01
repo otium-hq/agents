@@ -108,16 +108,16 @@ def throwaway(
 
 
 def new_chat(agent: str) -> str:
-    """Start a chat with the owner and return its key. A job's message can only land in a chat that exists."""
+    """Start the owner's own chat with an agent and return its key. A job's message can only land in a chat that exists."""
     return _Session.model_validate_json(
-        _call("sessions.create", {"agentId": agent})
+        _call("sessions.create", {"agentId": agent, "key": f"agent:{agent}:main"})
     ).key
 
 
 def say(agent: str, chat: str, words: str) -> str:
-    """One message from the owner, and the answer."""
+    """One message from the owner, and the answer. OpenClaw tells an agent more when it comes from a chat app, so it says so."""
     where = ("--agent", agent, "--session-key", chat, "--timeout", str(TURN_S))
-    return _openclaw("agent", *where, "--message", words)
+    return _openclaw("agent", *where, "--channel", "matrix", "--message", words)
 
 
 def add_job(name: str, message: str, chat: str, at: AwareDatetime) -> str:

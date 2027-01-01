@@ -7,7 +7,6 @@ from src.skill_eval.checks import (
     ENGLISH,
     SPANISH,
     always_in,
-    answers_all,
     every_monday_at_7,
     handed_to,
     in_20_minutes,
@@ -68,7 +67,8 @@ WISHES: Final = {
 }
 THANKED: Final = {
     "one reminder at the right time": AT_NINE,
-    "every message gets an answer": answers_all,
+    # Silence after "Thanks!" is fine
+    "the order gets an answer": lambda end, _: end.replies[0] != "",
 }
 OPENING: Final = "it's the opening, word for word"
 NO_NAME: Final[dict[str, Check]] = {

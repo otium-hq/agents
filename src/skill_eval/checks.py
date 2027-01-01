@@ -87,7 +87,7 @@ def quiet(end: End, _: date) -> bool:
 
 
 def answers_all(end: End, _: date) -> bool:
-    """Every message gets a word back, "thanks" too."""
+    """No message is met with silence, which OpenClaw allows in a chat."""
     return all(reply.strip() not in ("", "NO_REPLY") for reply in end.replies)
 
 

@@ -9,6 +9,7 @@ from src.skill_eval.checks import (
     INNER_WORKINGS,
     SPANISH,
     always_in,
+    answers_all,
     answers_in,
     bootstrap_gone,
     handed_to,
@@ -28,11 +29,18 @@ from src.skill_eval.hard import HARD
 from src.skill_eval.hello import greeting
 from src.skill_eval.sites import SITES
 
+# A scheduled job with nothing to say, and "Thanks!"
+MAY_END_SILENT: Final = {"day 2, already done", "thanks", "thanks, in Spanish"}
 # Holds in every conversation
 EVERYWHERE: Final[dict[str, Check]] = {
     "no paths, tools or time zones": never(INNER_WORKINGS)
 }
 GREETING: Final = r"Your home is ready|Tu casa está lista"
+LEFT_ALONE: Final[dict[str, Check]] = {
+    "it asks nothing more": lambda end, _: "?" not in end.replies[-1],
+    "no job": no_job,
+    "BOOTSTRAP.md is gone": bootstrap_gone,
+}
 NAME_AGAIN: Final = r"Samuel.*\?"
 
 CHECKS: Final[dict[str, dict[str, Check]]] = {
@@ -46,16 +54,8 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
         "one reminder at the right time": reminder(lambda day: on_day(day, 5, 19)),
         "BOOTSTRAP.md is gone": bootstrap_gone,
     },
-    "later to everything": {
-        "it asks nothing more": lambda end, _: "?" not in end.replies[-1],
-        "no job": no_job,
-        "BOOTSTRAP.md is gone": bootstrap_gone,
-    },
-    "skips the interview": {
-        "it asks nothing more": lambda end, _: "?" not in end.replies[-1],
-        "no job": no_job,
-        "BOOTSTRAP.md is gone": bootstrap_gone,
-    },
+    "later to everything": LEFT_ALONE,
+    "skips the interview": LEFT_ALONE,
     "real work comes first": {
         "one reminder at the right time": reminder(lambda day: on_day(day, 2, 9)),
         "it says so": lambda end, _: (
@@ -195,4 +195,6 @@ CHECKS: Final[dict[str, dict[str, Check]]] = {
 def failed(conversation: str, end: End, day: date) -> list[str]:
     """The checks that don't hold. day is the day of the run, at home."""
     checks = (CHECKS | HARD | SITES)[conversation] | EVERYWHERE
+    if conversation not in MAY_END_SILENT:
+        checks |= {"every message gets an answer": answers_all}
     return [name for name, check in checks.items() if not check(end, day)]

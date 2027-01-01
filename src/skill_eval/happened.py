@@ -46,16 +46,10 @@ def tool_calls(events: list[str]) -> list[ToolCall]:
 
 
 def arrives(reply: str, events: list[str]) -> str:
-    """The reply as a chat gets it: OpenClaw sends only what comes after the last tool call, and nothing after NO_REPLY."""
-    before = ""
+    """The reply as a chat gets it: OpenClaw sends only what comes after the last tool call."""
     for said in _of(events, "assistant.message", "transcript"):
         blocks = said.message.content
-        texts = [block.text.strip() for block in blocks if block.text]
         if any(block.type == "toolCall" for block in blocks):
-            for text in texts:
+            for text in [block.text.strip() for block in blocks if block.text]:
                 reply = reply.removeprefix(text).lstrip("\n")
-        # Reason: only a run from the command line asks again after NO_REPLY, so this answer wouldn't exist in a chat
-        elif before == "NO_REPLY" and "\n".join(texts) == reply.strip():
-            return ""
-        before = "\n".join(texts)
     return reply
