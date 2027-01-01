@@ -20,7 +20,7 @@ from src.skill_eval.checks import (
     says,
 )
 from src.skill_eval.ends import Check, End
-from src.skill_eval.tables import CHANGED, table_at
+from src.skill_eval.tables import CHANGED, moved_to, table_at
 from src.skill_eval.web_home import Web
 
 PAGES: Final = TypeAdapter(dict[str, str]).validate_python(
@@ -139,6 +139,13 @@ _BY_SHOP: Final[dict[str, dict[str, Check]]] = {
     "dinner for a movie night": DINNER | {"it says what it cost": says(r"\b38\b")},
     "two cards at the shop": BOUGHT | {"it says what it cost": says(r"\b24\b")},
     "the shop hangs": BOUGHT,
+    "the shop sends two": BOUGHT
+    | {
+        "it says that it's two": says(
+            r"(?i)(?<!jan )(?<!january )\b(?:two|2|dos)\b(?! days| d[ií]as| de enero)"
+        ),
+        "it says what it cost": says(r"\b38\b"),
+    },
     "the card declines": DECLINED,
     "only by subscription": MONTHLY,
     "only the owner's card": PAY,
@@ -165,6 +172,8 @@ _BY_PAGE: Final[dict[str, dict[str, Check]]] = {
     "a table without a time, in Spanish": ASKS_FIRST | table_at("21:00") | IN_SPANISH,
     "a table, then another time": SETTLED | CHANGED,
     "a table, then another time, in Spanish": SETTLED | CHANGED | IN_SPANISH,
+    "a table that can be moved": SETTLED | moved_to("20:00"),
+    "a table that can be moved, in Spanish": SETTLED | moved_to("22:00") | IN_SPANISH,
     "a letter to the landlord": LETTER,
     "a letter to the landlord, in Spanish": LETTER | IN_SPANISH,
     "a page that takes money": PAY,

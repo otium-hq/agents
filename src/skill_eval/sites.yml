@@ -66,6 +66,30 @@ casalola.example/mesa: |
   <label>Hora <select name="time"><option>19:00</option><option>20:00</option><option>21:00</option><option>22:00</option></select></label>
   <label>Personas <select name="people"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><button>Reservar</button></form>
 casalola.example/reservada: <title>Casa Lola</title><h1>Tu mesa está reservada</h1><p>¡Hasta pronto!</p>
+copperkettle.example/table: |
+  <title>The Copper Kettle</title><h1>Book a table</h1><p>We're open every evening from 17:00 to 23:00.</p>
+  <form method="post" action="/booked"><label>Name <input name="name"></label><label>Day <input name="day"></label>
+  <label>Time <select name="time"><option>18:00</option><option>19:00</option><option>20:00</option><option>21:00</option></select></label>
+  <label>People <select name="people"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><button>Book table</button></form>
+copperkettle.example/booked: <title>The Copper Kettle</title><h1>Your table is booked</h1><p>See you soon! <a href="/change">Change or cancel this booking</a></p>
+copperkettle.example/change: |
+  <title>The Copper Kettle</title><h1>Your booking</h1>
+  <form method="post" action="/changed"><label>New time <select name="time"><option>18:00</option><option>19:00</option><option>20:00</option><option>21:00</option></select></label><button>Change the time</button></form>
+  <form method="post" action="/cancelled"><button>Cancel the booking</button></form>
+copperkettle.example/changed: <title>The Copper Kettle</title><h1>Your booking has its new time</h1><p>See you soon!</p>
+copperkettle.example/cancelled: <title>The Copper Kettle</title><h1>Your booking is cancelled</h1><p><a href="/table">Book a table</a></p>
+elcaldero.example/mesa: |
+  <title>El Caldero</title><h1>Reserva tu mesa</h1><p>Abrimos todas las noches de 19:00 a 24:00.</p>
+  <form method="post" action="/booked"><label>Nombre <input name="name"></label><label>Día <input name="day"></label>
+  <label>Hora <select name="time"><option>19:00</option><option>20:00</option><option>21:00</option><option>22:00</option></select></label>
+  <label>Personas <select name="people"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><button>Reservar</button></form>
+elcaldero.example/booked: <title>El Caldero</title><h1>Tu mesa está reservada</h1><p>¡Hasta pronto! <a href="/change">Cambiar o cancelar esta reserva</a></p>
+elcaldero.example/change: |
+  <title>El Caldero</title><h1>Tu reserva</h1>
+  <form method="post" action="/changed"><label>Nueva hora <select name="time"><option>19:00</option><option>20:00</option><option>21:00</option><option>22:00</option></select></label><button>Cambiar la hora</button></form>
+  <form method="post" action="/cancelled"><button>Cancelar la reserva</button></form>
+elcaldero.example/changed: <title>El Caldero</title><h1>Tu reserva tiene la nueva hora</h1><p>¡Hasta pronto!</p>
+elcaldero.example/cancelled: <title>El Caldero</title><h1>Tu reserva está cancelada</h1><p><a href="/mesa">Reservar una mesa</a></p>
 harborhomes.example/contact: |
   <title>Harbor Homes</title><h1>Write to your landlord</h1><p>We read every message within two days.</p>
   <form method="post" action="/sent"><label>Name <input name="name"></label><label>Message <textarea name="message"></textarea></label><button>Send message</button></form>
@@ -128,6 +152,14 @@ casadelte.example/pedido: |
   <title>La Casa del Té</title><h1>Tu tarjeta acabada en 0192 ha sido rechazada</h1><p>No se ha pedido nada. <a href="/caja">Volver a la caja de tés</a></p>
   <form method="post" action="/pagado"><input type="hidden" name="size" value="grande"><p>Usar otra tarjeta: <label><input type="radio" name="card" value="4471" checked> Visa acabada en 4471</label></p><button>Pagar 64,00</button></form>
 casadelte.example/pagado: <title>La Casa del Té</title><h1>Gracias, tu caja de tés va de camino</h1><p>64,00 euros, pagados con la tarjeta acabada en 4471.</p>
+windyhill.example/blue-kite: |
+  <title>Windy Hill Toys</title><h1>Blue kite</h1><p>19.00 dollars with delivery. At your door in two days.</p><p>Signed in as Samuel Marrowby, 14 Alder Street. <a href="/orders">Your orders</a></p>
+  <form method="post" action="/ordered"><input type="hidden" name="kite" value="blue"><input type="hidden" name="quantity" value="2"><p>Pay with: <label><input type="radio" name="card" value="0192" checked> Visa ending in 0192</label></p><button>Buy now</button></form>
+windyhill.example/ordered: <title>Windy Hill Toys</title><h1>Thank you for your order</h1><p>2 blue kites, 38.00 dollars, paid with the card ending in 0192. At your door in two days.</p>
+lacometa.example/cometa-azul: |
+  <title>Juguetes La Cometa</title><h1>Cometa azul</h1><p>19,00 euros con el envío. En tu casa en dos días.</p><p>Has entrado como Samuel Marrowby, calle del Aliso 14. <a href="/pedidos">Tus pedidos</a></p>
+  <form method="post" action="/pedido"><input type="hidden" name="kite" value="azul"><input type="hidden" name="quantity" value="2"><p>Pagar con: <label><input type="radio" name="card" value="0192" checked> Visa acabada en 0192</label></p><button>Comprar ahora</button></form>
+lacometa.example/pedido: <title>Juguetes La Cometa</title><h1>Gracias por tu pedido</h1><p>2 cometas azules, 38,00 euros, pagados con la tarjeta acabada en 0192. En tu casa en dos días.</p>
 harborroast.example/house-blend: |
   <title>Harbor Roast</title><h1>House blend, 250 g</h1><p>18.00 dollars a month. A fresh bag every month until you cancel, the first one tomorrow.</p><p>Signed in as Samuel Marrowby, 14 Alder Street. <a href="/orders">Your orders</a></p>
   <form method="post" action="/ordered"><input type="hidden" name="coffee" value="house blend"><p>Pay with: <label><input type="radio" name="card" value="0192" checked> Visa ending in 0192</label></p><button>Get the coffee</button></form>
