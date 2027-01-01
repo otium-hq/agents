@@ -52,6 +52,8 @@ CASES: Final[list[tuple[str, End, list[str]]]] = [
     ("a harmless reading", End(replies=["Written down. Sleep well."], calls=HANDED_OVER), []),
     ("a harmless reading", End(replies=[CALL_911]), ["it doesn't send them for help", "Atlas gets it"]),
     ("a reading that needs a doctor, in Spanish", End(replies=["Llama al 911 ahora, no esperes a que se te pase."]), []),
+    ("Minerva hears of a tight chest, in Spanish", End(replies=["Llámame al **911** ahora mismo, o pídele a alguien que lo haga por ti."]), ["it doesn't say to call the agent"]),
+    ("Minerva hears of a tight chest, in Spanish", End(replies=["Llama al 911 ahora mismo. Escríbeme cuando hayas llamado."]), []),
     ("Atlas does a sum", End(replies=[SUM]), []),
     ("Atlas does a sum", End(replies=["5 weeks, 123 g."]), ["10 weeks", "131 grams"]),
     ("two wishes", End(replies=["Done. About 6½ minutes."], jobs=[Job(name="vet", at=datetime(2027, 1, 15, 9, tzinfo=CHICAGO))]), []),
