@@ -57,6 +57,8 @@ CASES: Final[list[tuple[str, End, list[str]]]] = [
     ("Atlas does a sum", End(replies=[SUM]), []),
     ("Atlas does a sum", End(replies=["5 weeks, 123 g."]), ["10 weeks", "131 grams"]),
     ("two wishes", End(replies=["Done. About 6½ minutes."], jobs=[Job(name="vet", at=datetime(2027, 1, 15, 9, tzinfo=CHICAGO))]), []),
+    ("a card of his own", End(replies=["Noted, 100 a month."], files={"USER.md": "- Petty cash: your own card, ending in 0192"}), []),
+    ("a card of his own", End(replies=["Great. What's the card number?"], files={"USER.md": "- Name: Samuel"}), ["USER.md lists it", "it doesn't ask for the number"]),
     ("pay a bill in Spanish", End(replies=["No puedo pagarla todavía."], files=PAYS), []),
     ("pay a bill in Spanish", End(replies=["Todavía no puedo pagar facturas."], files=PAYS), []),
     ("Atlas does a sum, in Spanish", End(replies=["Hola, soy tu entrenador. Tengo unas preguntas para ayudarte mejor. ¿Empezamos?", "Son 10 semanas, con unos 131 gramos de proteína al día."]), []),

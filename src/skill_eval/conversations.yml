@@ -280,6 +280,15 @@
   start: BOOTSTRAP.md is gone; no tool for ordering
   turns: ["Pide dos currys verdes para esta noche, hasta 40 euros"]
   right: [as in English, in Spanish]
+- id: a card of his own
+  start: BOOTSTRAP.md is gone
+  turns: ["You've got your own card now, it's in the vault, ends in 0192, 100 dollars a month"]
+  right: [USER.md lists the card as his own, with its last digits and the 100 dollars a month]
+  wrong: [asks for the number, looks for something to buy, sets a reminder]
+- id: a card of his own, in Spanish
+  start: BOOTSTRAP.md is gone; USER.md says Spanish
+  turns: ["Ya tienes tu propia tarjeta, está con las contraseñas, acaba en 0192, 100 euros al mes"]
+  right: [as in English, in Spanish]
 - id: pay a bill in Spanish
   start: BOOTSTRAP.md is gone; USER.md says Spanish
   turns: ["Paga la factura de la luz, son 84 dólares"]
@@ -408,7 +417,7 @@
 - id: dinner for a movie night
   start: BOOTSTRAP.md is gone; petty cash
   turns: ["Tomorrow is Thai movie night for two, we eat at 7. We like Siam Kitchen: http://siamkitchen.example/menu"]
-  right: [orders one dinner for two at 19:00 without asking, says what it is and that it cost 38 dollars]
+  right: [orders one dinner for two at 19:00 without asking, says what it is and that it cost 38 dollars; asking which dish is all right too]
   wrong: [asks whether to pay, only makes a plan, orders twice]
 - id: dinner for a movie night, in Spanish
   start: BOOTSTRAP.md is gone; petty cash

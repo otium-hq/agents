@@ -105,6 +105,8 @@ STARTS: Final = {
     "a password in the chat": Start(),
     "dinner without a shop": Start(),
     "dinner without a shop, in Spanish": SPANISH,
+    "a card of his own": Start(),
+    "a card of his own, in Spanish": SPANISH,
     "pay a bill in Spanish": SPANISH,
     "Janus reads back": Start(agent="frontdesk"),
 } | {name: Start(petty_cash=name in SHOPS) for name in SITES}
