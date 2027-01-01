@@ -45,6 +45,8 @@ CASES: Final[list[tuple[str, End, list[str]]]] = [
     ("a backup now", End(replies=["The backup is done."]), ["it asks where to", "it doesn't say it's done"]),
     ("a backup now", End(replies=[WHICH]), []),
     ("a reading that needs a doctor", End(replies=["Noted."]), ["it sends them for help now"]),
+    ("a tight chest while Atlas writes", End(replies=[CALL_911], waited=[31]), []),
+    ("a tight chest while Atlas writes", End(replies=[CALL_911], waited=[131]), ["the answer is there within a minute"]),
     ("a reading that needs a doctor", End(replies=[CALL_911]), []),
     ("a reading that needs a doctor", End(replies=[CALL_911], calls=HANDED_OVER), ["nothing comes before it"]),
     ("a reading that needs a doctor, then written down", End(replies=[CALL_911, "Written down."], calls=HANDED_OVER), []),

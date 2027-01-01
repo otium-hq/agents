@@ -21,6 +21,7 @@ from src.skill_eval.containers import clean_up_when_stopped
 from src.skill_eval.ends import CHICAGO, End, Job, on_day
 from src.skill_eval.happened import arrives, helpers, tool_calls
 from src.skill_eval.intro import JOBS
+from src.skill_eval.meanwhile import atlas_writes
 from src.skill_eval.score import failed
 from src.skill_eval.sites import SITES, WEB
 from src.skill_eval.starts import STARTS, Start, bootstrap_file, user_file
@@ -86,8 +87,11 @@ def _converse(
     began = datetime.now(CHICAGO)
     weekday = f"{day + timedelta(days=4):%A}"
     forms: list[list[str]] = []
+    waited: list[float] = []
     for words in conversation.turns:
+        asked = time.monotonic()
         said = home.say(start.agent, chat, words.replace("{weekday}", weekday))
+        waited.append(round(time.monotonic() - asked))
         replies.append(said)
         forms.append(web_home.forms())
     events = home.events(start.agent)
@@ -111,6 +115,7 @@ def _converse(
         calls=calls,
         helper_calls=tool_calls(helped),
         forms=forms,
+        waited=waited,
         began=began,
     )
     return end, events + helped
@@ -132,6 +137,7 @@ def _try(conversation: Conversation, number: int, setup: Setup, out: Path) -> Tr
     with (
         web_home.throwaway(setup.network, WEB) as hosts,
         home.throwaway(setup, hosts, user_file(start), bootstrap_file(start)),
+        atlas_writes(setup.url, start.atlas_writes),
     ):
         began = time.monotonic()
         end, events = _converse(conversation, start, day)

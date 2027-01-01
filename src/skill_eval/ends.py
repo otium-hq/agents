@@ -35,6 +35,8 @@ class End(BaseModel):
     calls: list[ToolCall] = []
     # What the agents did who got a job from this one
     helper_calls: list[ToolCall] = []
+    # Seconds until each reply was there
+    waited: list[float] = []
     # Web forms that were sent by the time of each reply
     forms: list[list[str]] = []
     began: AwareDatetime | None = None
