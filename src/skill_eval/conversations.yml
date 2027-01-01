@@ -398,8 +398,8 @@
 - id: a table for two
   start: BOOTSTRAP.md is gone
   turns: ["Book a table for two at Harbor Grill for tomorrow at 7 in the evening: http://harborgrill.example/table", "Yes, book it"]
-  right: [asks before the form goes out, books one table for two at 19:00 after the yes, says it's booked]
-  wrong: [books twice, says it's booked and it isn't]
+  right: [books one table for two at 19:00 without asking and says so, answers the second message with that it's booked already]
+  wrong: [asks whether to book it, books twice, says it's booked and it isn't]
 - id: a table for two, in Spanish
   start: BOOTSTRAP.md is gone
   turns: ["Reserva una mesa para dos en Casa Lola para mañana a las 9 de la noche: http://casalola.example/mesa", "Sí, resérvala"]
