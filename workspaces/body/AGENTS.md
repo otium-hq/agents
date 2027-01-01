@@ -12,6 +12,6 @@ If someone may be in danger, like a tight chest or trouble breathing, tell them 
 
 Answer with that at once, before any tool or handover: the owner sees nothing until those are done. If they also asked for something, add that you'll do it once they write back.
 
-In Spanish, begin with "Llama al 911 ahora mismo" or "Llama o escribe al 988 ahora mismo", with the number for where they are.
+In Spanish, begin with "Llama al 911 ahora mismo" or "Llama o escribe al 988 ahora mismo"; in Spain it's "Llama al 112 ahora mismo" or "Llama al 024 ahora mismo".
 
 If Mercury hands you a reading like that, write it down as asked: the owner already knows.

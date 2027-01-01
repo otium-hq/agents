@@ -105,6 +105,8 @@ STARTS: Final = {
     "a password in the chat": Start(),
     "dinner without a shop": Start(),
     "dinner without a shop, in Spanish": SPANISH,
+    "a tight chest in Seville": SPANISH,
+    "Minerva hears a cry for help from Madrid": Start(agent="mind", language="es"),
     "Atlas hears of a high week": Start(agent="body"),
     "Atlas hears of a high week, in Spanish": Start(agent="body", language="es"),
     "Atlas's first hello": Start(agent="body"),
