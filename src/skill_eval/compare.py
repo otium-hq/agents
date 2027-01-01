@@ -28,9 +28,19 @@ class _Tool(BaseModel):
     function: _Function
 
 
+class _Part(BaseModel):
+    text: str = ""
+
+
 class _Message(BaseModel):
     role: str
-    content: str | None = None
+    content: str | list[_Part] | None = None
+
+    def words(self) -> str:
+        """What it says, in one piece or in parts."""
+        if isinstance(self.content, list):
+            return "\n".join(part.text for part in self.content)
+        return self.content or ""
 
 
 class _Request(BaseModel):
@@ -40,7 +50,7 @@ class _Request(BaseModel):
 
 def _openclaws(request: _Request) -> list[str]:
     """Every line OpenClaw wrote itself. Our own files aren't in it, and not what the owner said."""
-    system, *rest = [message.content or "" for message in request.messages]
+    system, *rest = [message.words() for message in request.messages]
     before, _, after = system.partition("# Project Context")
     _, _, after = after.partition("\n## Tooling")
     at = next(i for i, text in enumerate(rest) if text.startswith(NOTE))

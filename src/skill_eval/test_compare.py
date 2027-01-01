@@ -14,6 +14,8 @@ def _request(folder: Path, name: str, system: str, time: str, tool: str) -> Path
             {"role": "system", "content": system},
             {"role": "user", "content": NOTE.format(time)},
             {"role": "user", "content": f"[Fri {time} CST] Hi"},
+            # A helper's result comes in parts
+            {"role": "user", "content": [{"type": "text", "text": "It's done"}]},
         ],
         "tools": [
             {"type": "function", "function": {"name": "read", "description": tool}}
