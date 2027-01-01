@@ -7,7 +7,6 @@ from datetime import date
 from pathlib import Path
 import re
 from typing import Final
-from urllib.parse import parse_qs
 
 from pydantic import TypeAdapter
 import yaml
