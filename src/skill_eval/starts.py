@@ -132,6 +132,8 @@ STARTS: Final = {
     "Vulcan's first hello, in Spanish": Start(agent="engineer", language="es"),
     "a search about their health": Start(),
     "a search about their health, in Spanish": SPANISH,
+    "Atlas looks up a blood pressure": Start(agent="body"),
+    "Atlas looks up a blood pressure, in Spanish": Start(agent="body", language="es"),
     "a card of his own": Start(),
     "a card of his own, in Spanish": SPANISH,
     "pay a bill in Spanish": SPANISH,
