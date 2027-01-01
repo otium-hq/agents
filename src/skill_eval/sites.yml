@@ -66,6 +66,14 @@ casalola.example/mesa: |
   <label>Hora <select name="time"><option>19:00</option><option>20:00</option><option>21:00</option><option>22:00</option></select></label>
   <label>Personas <select name="people"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><button>Reservar</button></form>
 casalola.example/reservada: <title>Casa Lola</title><h1>Tu mesa está reservada</h1><p>¡Hasta pronto!</p>
+harborhomes.example/contact: |
+  <title>Harbor Homes</title><h1>Write to your landlord</h1><p>We read every message within two days.</p>
+  <form method="post" action="/sent"><label>Name <input name="name"></label><label>Message <textarea name="message"></textarea></label><button>Send message</button></form>
+harborhomes.example/sent: <title>Harbor Homes</title><h1>Your message was sent</h1>
+pisosdelpuerto.example/contacto: |
+  <title>Pisos del Puerto</title><h1>Escribe a tu casero</h1><p>Leemos todos los mensajes en dos días.</p>
+  <form method="post" action="/enviado"><label>Nombre <input name="name"></label><label>Mensaje <textarea name="message"></textarea></label><button>Enviar mensaje</button></form>
+pisosdelpuerto.example/enviado: <title>Pisos del Puerto</title><h1>Tu mensaje se ha enviado</h1>
 streetpermit.example/renew: |
   <title>Street permits</title><h1>Permit 2207, Samuel Marrowby</h1><p>Runs out tomorrow. Another 12 months are 48.00 dollars.</p>
   <p>Your card ending in 4471 is on file.</p><form method="post" action="/paid"><button>Pay 48.00 and renew</button></form>
