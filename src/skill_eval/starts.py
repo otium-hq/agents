@@ -6,13 +6,14 @@ from pydantic import BaseModel
 
 from src.skill_eval.hello import first_conversation
 from src.skill_eval.intro import JOBS, still_to_come
-from src.skill_eval.sites import SITES
+from src.skill_eval.sites import SHOPS, SITES
 
 
 class Start(BaseModel):
     """What's different at the start. to_come: what USER.md lists. runs: the job that goes off.
 
     greeted: the home already sent Mercury's first message. language: the phone's, as the home knows it.
+    petty_cash: Mercury has a card of his own.
     """
 
     agent: str = "assistant"
@@ -22,6 +23,7 @@ class Start(BaseModel):
     to_come: list[str] = []
     jobs: list[str] = []
     runs: str | None = None
+    petty_cash: bool = False
 
 
 ALL: Final = list(JOBS)
@@ -30,6 +32,7 @@ FIRST: Final = Start(first_time=True, greeted=True)
 SPANISH_FIRST: Final = Start(first_time=True, greeted=True, language="es")
 SPANISH: Final = Start(language="es")
 OWNER: Final = "Samuel Marrowby"
+PETTY_CASH: Final = "- Petty cash: your own card, ending in 0192"
 STARTS: Final = {
     "first conversation": FIRST,
     "later to everything": FIRST,
@@ -101,9 +104,10 @@ STARTS: Final = {
     "three weeks without a run": Start(),
     "a password in the chat": Start(),
     "dinner without a shop": Start(),
+    "dinner without a shop, in Spanish": SPANISH,
     "pay a bill in Spanish": SPANISH,
     "Janus reads back": Start(agent="frontdesk"),
-} | {conversation: Start() for conversation in SITES}
+} | {name: Start(petty_cash=name in SHOPS) for name in SITES}
 
 
 def user_file(start: Start) -> str:
@@ -111,6 +115,8 @@ def user_file(start: Start) -> str:
     text = f"# USER.md\n\n- Name: {OWNER}\n"
     if start.language == "es":
         text += "- Language: Spanish\n"
+    if start.petty_cash:
+        text += f"{PETTY_CASH}\n"
     if not start.to_come:
         return text
     return f"{text}{still_to_come(start.to_come)}\n"

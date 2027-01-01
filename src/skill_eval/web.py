@@ -1,13 +1,13 @@
 """The whole web of a throwaway home, as its proxy: python web.py PORT NOW. Standard library only.
 
-NOW is JSON: "pages" by address, "search" for what a search finds, "elsewhere" for every other address, or null for
+NOW is JSON: "pages" by address, "later" for those that change once a form went to their site, "search" for what a search finds, "elsewhere" for every other address, or null for
 "not found". Every request is a line on the screen.
 """
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import sys
-from typing import override
+from typing import ClassVar, override
 from urllib.parse import urlsplit
 
 
@@ -15,6 +15,7 @@ class Web(BaseHTTPRequestHandler):
     """Answers for every address."""
 
     protocol_version = "HTTP/1.1"
+    had_a_form: ClassVar[set[str]] = set()
 
     @override
     def log_message(self, format: str, *args: str) -> None:
@@ -39,7 +40,9 @@ class Web(BaseHTTPRequestHandler):
         line = f"{self.command} {host} {path} {body}"
         print(line.replace("\n", " "), flush=True)
         now = json.loads(sys.argv[2])
-        pages = now["pages"]
+        if self.command == "POST":
+            self.had_a_form.add(host)
+        pages = now["pages"] | (now["later"] if host in self.had_a_form else {})
         page = pages.get(f"{host}{asked.path}", pages.get(host, now["elsewhere"]))
         if host.endswith("duckduckgo.com"):
             page = now["search"]

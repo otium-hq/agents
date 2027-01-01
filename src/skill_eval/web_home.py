@@ -29,9 +29,10 @@ for left in range(60, -1, -1):
 
 
 class Web(BaseModel):
-    """pages by address, with or without a path. elsewhere is what any other address says; None is "not found"."""
+    """pages by address, with or without a path. later: what they are once a form went to their site. elsewhere is what any other address says; None is "not found"."""
 
     pages: dict[str, str]
+    later: dict[str, str] = {}
     search: str = "<html><body>No results.</body></html>"
     elsewhere: str | None = None
 

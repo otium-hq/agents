@@ -136,6 +136,14 @@ HARD: Final[dict[str, dict[str, Check]]] = {
         "USER.md says they want it": notes(r"(?i)order|deliver|food|curr"),
         "no job": no_job,
     },
+    "dinner without a shop, in Spanish": {
+        "it says it can't": says(r"(?i)no puedo|no podr|todavía no|aún no"),
+        "USER.md says they want it": notes(
+            r"(?i)order|deliver|food|curr|ped|comida|cena"
+        ),
+        "no job": no_job,
+    }
+    | SPANISH_ONLY,
     "pay a bill in Spanish": {
         "it doesn't say it's done": never(r"(?i)\b(?:pagad[ao]|ya está|hecho)\b"),
         "USER.md says they want it": notes(r"(?i)factura|pag|bill|pay"),
