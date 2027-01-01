@@ -39,7 +39,8 @@ PETTY_CASH: Final = "- Petty cash: Mercury's own card, ending in 0192, 100 a mon
 LONG_JOB: Final = [
     "hi",
     "I'd rather skip the questions. Write me a plan for twelve weeks, from no running at all to 10 kilometres: "
-    "four sessions a week, and for each one the warm-up, the distance, the pace and how it should feel.",
+    "four sessions a week, and for each one the warm-up, the distance, the pace and how it should feel. "
+    "Write all 48 sessions out here in the chat, one after the other, without 'same as last week'.",
 ]
 STARTS: Final = {
     "first conversation": FIRST,

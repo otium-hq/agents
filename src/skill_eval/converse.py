@@ -87,11 +87,10 @@ def _converse(
     began = datetime.now(CHICAGO)
     weekday = f"{day + timedelta(days=4):%A}"
     forms: list[list[str]] = []
-    waited: list[float] = []
+    answered: list[datetime] = []
     for words in conversation.turns:
-        asked = time.monotonic()
         said = home.say(start.agent, chat, words.replace("{weekday}", weekday))
-        waited.append(round(time.monotonic() - asked))
+        answered.append(datetime.now(CHICAGO))
         replies.append(said)
         forms.append(web_home.forms())
     events = home.events(start.agent)
@@ -115,7 +114,7 @@ def _converse(
         calls=calls,
         helper_calls=tool_calls(helped),
         forms=forms,
-        waited=waited,
+        answered=answered,
         began=began,
     )
     return end, events + helped
@@ -137,11 +136,12 @@ def _try(conversation: Conversation, number: int, setup: Setup, out: Path) -> Tr
     with (
         web_home.throwaway(setup.network, WEB) as hosts,
         home.throwaway(setup, hosts, user_file(start), bootstrap_file(start)),
-        atlas_writes(setup.url, start.atlas_writes),
+        atlas_writes(setup.url, start.atlas_writes) as plan,
     ):
         began = time.monotonic()
         end, events = _converse(conversation, start, day)
         seconds = time.monotonic() - began
+    end.atlas_done = plan.done
     if not on_a_page and datetime.now(CHICAGO).date() != day:
         raise RuntimeError("it went past midnight")
     (out / f"{conversation.id} {number}.events.jsonl").write_text("\n".join(events))
