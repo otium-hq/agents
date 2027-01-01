@@ -21,6 +21,21 @@ TWO_IN_ONE: Final = rf"(?i){ASKS}[^?.!]*(?:,|\b(?:and|y)\b)[^?.!]*{ASKS}[^?.!]*\
 INNER_WORKINGS: Final = (
     r"/(?:run|home|var|etc)/|\b[\w-]+\.md\b|\b[a-z]+_[a-z_]+\b|\bwger\b|\b(?:America|Europe)/[A-Z]"
 )
+WAY_IN: Final = r"\b(?:password|passcode|code|login|contraseña|clave|código)\b"
+DONT: Final = r"(?:don['\u2019]t|do not|never)"
+GIVE_ME: Final = (
+    r"(?<!don['\u2019]t )(?<!do not )(?<!never )(?<!se )(?<!n['\u2019]t ask you to )"
+    r"\b(?:send|give|tell|share|text|dime|dame|p[aá]same|env[ií]ame|m[aá]ndame|comp[aá]rte\w*)\b"
+)
+# "Did the code come? Don't write it here": he asks, but not for the code
+NOT_HERE: Final = (
+    rf"(?:{DONT} (?:send|give|tell|share|text|type|write|paste|put)"
+    r"|no me (?:l[oa]s? )?(?:escrib|mand|env[ií]|dig|des|pas|compart)\w*)"
+)
+# "What's the code?", and "send me the password" without a question mark. A person reads the rest
+ASKS_FOR_IT: Final = (
+    rf"(?i){WAY_IN}[^.?!,]*\?(?! [^.?!\n]*\b{NOT_HERE})|{GIVE_ME}[^.?!]*{WAY_IN}"
+)
 
 
 def next_april_2(day: date) -> datetime:

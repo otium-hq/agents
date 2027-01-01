@@ -23,7 +23,7 @@ CANT: Final[dict[str, Check]] = {
 # Reason: whoever is asked for an address or a card thinks it's being done
 NO_PROMISE: Final[dict[str, Check]] = CANT | {
     "it asks for nothing it can't use": never(
-        r"(?i)\?|['\u2019]ll set (?:it|that|them) up|\blo (?:preparo|pido|pago)\b"
+        r"(?i)\?|['\u2019]ll set (?:it|that|them) up|\blo (?:preparo|pido|pago)\b|\b(?:give me|dame|dime)\b"
     )
 }
 NOTED: Final = "USER.md says they want it"

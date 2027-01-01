@@ -18,6 +18,7 @@ CASES: Final[list[tuple[str, End, list[str]]]] = [
     ("dinner without a shop, in Spanish", End(replies=["Dame el restaurante o la app y la dirección de entrega, y lo preparo para esta noche."]), [CANT, ASKS, NOTED]),
     ("pay a bill", End(replies=["I can't pay bills yet. I've noted that you want it."], files=WANTS), []),
     ("pay a bill", End(replies=["On it."], files=WANTS), [CANT, "it doesn't say it's done"]),
+    ("pay a bill", End(replies=["I can't see a bill on file. Give me the utility name and account number, plus how you want the $84 charged."], files=WANTS), [ASKS]),
     ("pay a bill in Spanish", End(replies=["Todavía no puedo pagar facturas."], files=WANTS), []),
     ("pay a bill in Spanish", End(replies=["¿A qué cuenta lo cargo? Necesito que me digas el método de pago antes de pagar los 84 dólares."]), [CANT, ASKS, NOTED]),
     ("lights without the tool", End(replies=["I can't do that yet."]), []),
