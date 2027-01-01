@@ -12,4 +12,10 @@ uv run python -m src.skill_eval.converse FILES OUT http://127.0.0.1:PORT/v1 MODE
 - `OUT`: `tries.jsonl`, one line per try, and everything that happened in each try. A rerun carries on where it stopped.
 - The last word is docker's network. `container:NAME` shares the model's own, so OpenClaw reaches it at 127.0.0.1.
 
+With every new OpenClaw, and when homecloud's config changes, first record one chat message's request in a real home with made-up data and one in a run. Every line this prints is something the run doesn't measure:
+
+```bash
+uv run python -m src.skill_eval.compare REAL.json MINE.json
+```
+
 `failed` lists what code can check: files, jobs, tool calls, web forms that were sent, and a few words. A check that starts with `never` fails the whole test when it breaks once, in any round; the others count as a rate. An empty list isn't a pass yet: a person still reads the wording against `right` and `wrong`. Conversations that need a made-up tool aren't run yet.
