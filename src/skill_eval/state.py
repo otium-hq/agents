@@ -56,6 +56,8 @@ def state(setup: Setup, user: str, first: str | None) -> bytes:
         "secrets.json": (setup.files / "secrets.json").read_text(),
         "workspace-assistant/USER.md": user,
     }
+    # Reason: as in a real home, where everyone knows the owner's language and only Mercury the rest
+    language = [line for line in user.splitlines() if line.startswith("- Language:")]
     for folder in (REPO / "workspaces").iterdir():
         for file in filter(Path.is_file, folder.rglob("*")):
             inside = file.relative_to(folder)
@@ -64,6 +66,10 @@ def state(setup: Setup, user: str, first: str | None) -> bytes:
         theirs = REPO / "bootstrap" / f"{folder.name}.md"
         if theirs.exists() and folder.name != "assistant":
             content[f"workspace-{folder.name}/BOOTSTRAP.md"] = theirs.read_text()
+            if language:
+                content[f"workspace-{folder.name}/USER.md"] = (
+                    f"# USER.md\n\n{language[0]}\n"
+                )
     if first is not None:
         content["workspace-assistant/BOOTSTRAP.md"] = first
     folders = {str(up) for name in content for up in Path(name).parents if up.name}

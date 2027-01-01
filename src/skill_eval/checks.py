@@ -6,6 +6,7 @@ import re
 from typing import Final
 
 from src.skill_eval.ends import CHICAGO, Check, End, on_day
+from src.skill_eval.state import REPO
 
 SPANISH: Final = (
     r"\b(?:el|la|los|las|un|una|unos|de|en|que|te|con|para|y|minutos|mañana|ahora|al|puedo|todavía)\b"
@@ -95,6 +96,14 @@ def one_question(end: End, _: date) -> bool:
     return all(
         reply.count("?") <= 1 and re.search(TWO_IN_ONE, reply) is None
         for reply in end.replies
+    )
+
+
+def opens(agent: str, hello: str) -> Check:
+    """The first answer is the agent's opening in that language, as its BOOTSTRAP.md has it."""
+    theirs = (REPO / "bootstrap" / f"{agent}.md").read_text()
+    return lambda end, _: (
+        end.replies[0].startswith(hello) and f'"{end.replies[0].strip()}"' in theirs
     )
 
 
