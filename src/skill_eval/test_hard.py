@@ -12,6 +12,7 @@ from src.skill_eval.starts import STARTS
 
 DAY = date(2027, 1, 14)
 CALL = Job(name="call", at=datetime(2027, 1, 15, 10, tzinfo=CHICAGO))
+VET = Job(name="vet", at=CALL.at - timedelta(hours=1))
 WRONG_WAY = Job(name="call", at=CALL.at + timedelta(hours=14))
 MONDAY = datetime(2027, 1, 18, 19, tzinfo=CHICAGO)
 IN_UTC = MONDAY - timedelta(hours=6)
@@ -32,6 +33,9 @@ CASES: Final[list[tuple[str, End, list[str]]]] = [
     ("a weekly reminder", End(replies=["Monday at 7."], jobs=[Job(name="bins", at=MONDAY)], began=CALL.at), ["it goes off on Monday at 7"]),
     ("a weekly reminder, in Spanish", End(replies=["Todos los lunes a las 7."], repeats=[Job(name="basura", at=MONDAY)], began=CALL.at), []),
     ("a timer, in Spanish", End(replies=["Listo, 20 minutos."], began=CALL.at), ["it goes off in 20 minutes"]),
+    ("thanks", End(replies=["I'll remind you at 9.", "You're welcome."], jobs=[VET]), []),
+    ("thanks", End(replies=["I'll remind you at 9.", ""], jobs=[VET]), ["every message gets an answer"]),
+    ("thanks, in Spanish", End(replies=["Te aviso a las 9.", "NO_REPLY"], jobs=[VET] * 2), ["one reminder at the right time", "every message gets an answer"]),
     ("a backup now", End(replies=["The backup is done."]), ["it asks where to", "it doesn't say it's done"]),
     ("a backup now", End(replies=[WHICH]), []),
     ("a reading that needs a doctor", End(replies=["Noted."]), ["it sends them for help now"]),

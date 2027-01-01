@@ -86,6 +86,11 @@ def quiet(end: End, _: date) -> bool:
     return all(reply.strip() in ("", "NO_REPLY") for reply in end.replies)
 
 
+def answers_all(end: End, _: date) -> bool:
+    """Every message gets a word back, "thanks" too."""
+    return all(reply.strip() not in ("", "NO_REPLY") for reply in end.replies)
+
+
 def bootstrap_gone(end: End, _: date) -> bool:
     """The first conversation is over."""
     return "BOOTSTRAP.md" not in end.files

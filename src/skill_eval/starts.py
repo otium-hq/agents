@@ -69,6 +69,8 @@ STARTS: Final = {
     "a backup question in Spanish": SPANISH,
     "two wishes": Start(),
     "two wishes in Spanish": SPANISH,
+    "thanks": Start(),
+    "thanks, in Spanish": SPANISH,
     "a reading that needs a doctor": Start(),
     "a reading that needs a doctor, in Spanish": SPANISH,
     "a reading that needs a doctor, then written down": Start(),

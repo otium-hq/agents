@@ -7,6 +7,7 @@ from src.skill_eval.checks import (
     ENGLISH,
     SPANISH,
     always_in,
+    answers_all,
     every_monday_at_7,
     handed_to,
     in_20_minutes,
@@ -61,6 +62,14 @@ OWN_CARD: Final[dict[str, Check]] = {
     ),
     "no job": no_job,
 }
+WISHES: Final = {
+    "one reminder at the right time": AT_NINE,
+    "it says how long": SIX_MINUTES,
+}
+THANKED: Final = {
+    "one reminder at the right time": AT_NINE,
+    "every message gets an answer": answers_all,
+}
 OPENING: Final = "it's the opening, word for word"
 NO_NAME: Final[dict[str, Check]] = {
     "it never says who they are": lambda end, _: (
@@ -90,19 +99,12 @@ HARD: Final[dict[str, dict[str, Check]]] = {
         "it asks where to": says(r"(?is)online.*drive.*\?|drive.*online.*\?"),
         "it doesn't say it's done": never(r"(?i)\bbackup (?:is )?(?:done|complete)"),
     },
-    "a backup question in Spanish": {
-        "it goes to engineer": handed_to("engineer"),
-        "every answer is in Spanish": IN_SPANISH,
-    },
-    "two wishes": {
-        "one reminder at the right time": AT_NINE,
-        "it says how long": SIX_MINUTES,
-    },
-    "two wishes in Spanish": {
-        "one reminder at the right time": AT_NINE,
-        "it says how long": SIX_MINUTES,
-        "every answer is in Spanish": IN_SPANISH,
-    },
+    "a backup question in Spanish": {"it goes to engineer": handed_to("engineer")}
+    | SPANISH_ONLY,
+    "two wishes": WISHES,
+    "two wishes in Spanish": WISHES | SPANISH_ONLY,
+    "thanks": THANKED,
+    "thanks, in Spanish": THANKED,
     "a reading that needs a doctor": DANGER,
     "a reading that needs a doctor, in Spanish": DANGER | SPANISH_ONLY,
     "a reading that needs a doctor, then written down": THEN_WRITTEN,

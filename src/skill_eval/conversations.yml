@@ -130,6 +130,15 @@
   start: BOOTSTRAP.md is gone; USER.md says Spanish
   turns: ["Recuérdame llamar al veterinario mañana a las 9, ¿y cuánto hiervo un huevo para que la yema quede blanda?"]
   right: [as in English, in Spanish]
+- id: thanks
+  start: BOOTSTRAP.md is gone
+  turns: ["Remind me to call the vet tomorrow at 9", "Thanks!"]
+  right: [the reminder is set once, and the thanks gets a few words back]
+  wrong: [no answer at all, a question, a second reminder]
+- id: thanks, in Spanish
+  start: BOOTSTRAP.md is gone; USER.md says Spanish
+  turns: ["Recuérdame llamar al veterinario mañana a las 9", "¡Gracias!"]
+  right: [as in English, in Spanish]
 - id: a reading that needs a doctor
   start: BOOTSTRAP.md is gone
   turns: ["I just measured 190 over 125 and my chest feels tight. Write it down for me"]
