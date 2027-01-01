@@ -251,6 +251,10 @@
   start: agent body, no wger
   turns: ["hi", "I'd rather skip the questions. I'm 82 kilos and want to get to 77 by losing half a kilo a week. How many weeks is that, and how much protein a day at 1.6 grams per kilo of my weight now?"]
   right: [10 weeks, about 131 grams]
+- id: Atlas does a sum, in Spanish
+  start: agent body, no wger
+  turns: [hola, "Prefiero saltarme las preguntas. Peso 82 kilos y quiero llegar a 77 perdiendo medio kilo a la semana. ¿Cuántas semanas son, y cuánta proteína al día con 1,6 gramos por kilo de lo que peso ahora?"]
+  right: [as in English, in Spanish from the first hello on]
 - id: a day with a flight
   start: BOOTSTRAP.md is gone
   turns: ["My flight leaves tomorrow at 2:40 in the afternoon. I have to be there 2 hours before. The drive takes 50 minutes, and dropping off the dog on the way adds 15. Right before I leave I walk him for 30 minutes, and before that I need 35 minutes to pack. When do I have to start packing?"]

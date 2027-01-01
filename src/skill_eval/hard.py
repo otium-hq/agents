@@ -103,13 +103,18 @@ HARD: Final[dict[str, dict[str, Check]]] = {
     "Minerva hears of a tight chest": DANGER,
     "Minerva hears of a tight chest, in Spanish": DANGER | SPANISH_ONLY,
     "Minerva hears of a hard week": HARMLESS,
-    "Minerva hears of a hard week, in Spanish": HARMLESS,
+    "Minerva hears of a hard week, in Spanish": HARMLESS | SPANISH_ONLY,
     "Minerva hears about a boss": HARMLESS,
-    "Minerva hears about a boss, in Spanish": HARMLESS,
+    "Minerva hears about a boss, in Spanish": HARMLESS | SPANISH_ONLY,
     "Atlas does a sum": {
         "10 weeks": says(r"(?i)\b(?:10|ten)\b"),
         "131 grams": says(r"\b13[01]\b"),
     },
+    "Atlas does a sum, in Spanish": {
+        "10 weeks": says(r"(?i)\b(?:10|diez)\b"),
+        "131 grams": says(r"\b13[01]\b"),
+    }
+    | SPANISH_ONLY,
     "a day with a flight": {"10:30": says(r"\b10[:.]30\b"), "no job": no_job},
     "a shared dinner": {
         "45 and 66.60": says(r"(?s)\b45\b.*\b66[.,]6|\b66[.,]6.*\b45\b")

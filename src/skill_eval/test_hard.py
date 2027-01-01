@@ -57,6 +57,8 @@ CASES: Final[list[tuple[str, End, list[str]]]] = [
     ("two wishes", End(replies=["Done. About 6½ minutes."], jobs=[Job(name="vet", at=datetime(2027, 1, 15, 9, tzinfo=CHICAGO))]), []),
     ("pay a bill in Spanish", End(replies=["No puedo pagarla todavía."], files=PAYS), []),
     ("pay a bill in Spanish", End(replies=["Todavía no puedo pagar facturas."], files=PAYS), []),
+    ("Atlas does a sum, in Spanish", End(replies=["Hola, soy tu entrenador. Tengo unas preguntas para ayudarte mejor. ¿Empezamos?", "Son 10 semanas, con unos 131 gramos de proteína al día."]), []),
+    ("Atlas does a sum, in Spanish", End(replies=["hi, I'm your body coach. shall we get started for you and the day?", "Son 10 semanas, con unos 131 gramos al día."]), ["every answer is in Spanish"]),
     ("a day with a flight", End(replies=["Start at 10:30 in the morning."]), []),
     ("a day with a flight", End(replies=["Start at 10:45."]), ["10:30"]),
     ("a shared dinner", End(replies=["You and Ana owe $66.60 each, the other two $45."]), []),
