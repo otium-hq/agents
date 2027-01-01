@@ -166,11 +166,13 @@ def read_file(agent: str, name: str) -> str | None:
 
 
 def events(agent: str) -> list[str]:
-    """What happened in the agent's chats and jobs, one JSON a line. Its helpers' work isn't in it."""
+    """What happened in the agent's chats and jobs, one JSON a line. Another agent's work isn't in it."""
     listed = _openclaw("sessions", "--agent", agent, "--json")
     lines: list[str] = []
     for number, chat in enumerate(_Sessions.model_validate_json(listed).sessions):
-        out = ("--session-key", chat.key, "--output", str(number), "--json")
+        # Reason: everybody's exports land in one folder
+        name = f"{agent}-{number}"
+        out = ("--session-key", chat.key, "--output", name, "--json")
         export = _openclaw("sessions", "export-trajectory", *out)
         folder = _Export.model_validate_json(export).outputDir
         text = docker("exec", NAME, "cat", f"{folder}/events.jsonl")

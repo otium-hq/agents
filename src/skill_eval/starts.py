@@ -32,7 +32,8 @@ FIRST: Final = Start(first_time=True, greeted=True)
 SPANISH_FIRST: Final = Start(first_time=True, greeted=True, language="es")
 SPANISH: Final = Start(language="es")
 OWNER: Final = "Samuel Marrowby"
-PETTY_CASH: Final = "- Petty cash: your own card, ending in 0192"
+# The way he writes it down himself
+PETTY_CASH: Final = "- Petty cash: Mercury's own card, ending in 0192, 100 a month"
 STARTS: Final = {
     "first conversation": FIRST,
     "later to everything": FIRST,

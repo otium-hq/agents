@@ -19,7 +19,7 @@ import yaml
 from src.skill_eval import throwaway as home, web_home
 from src.skill_eval.containers import clean_up_when_stopped
 from src.skill_eval.ends import CHICAGO, End, Job, on_day
-from src.skill_eval.happened import arrives, tool_calls
+from src.skill_eval.happened import arrives, helpers, tool_calls
 from src.skill_eval.intro import JOBS
 from src.skill_eval.score import failed
 from src.skill_eval.sites import SITES, WEB
@@ -91,6 +91,10 @@ def _converse(
         replies.append(said)
         forms.append(web_home.forms())
     events = home.events(start.agent)
+    calls = tool_calls(events)
+    helped = [
+        line for name in helpers(calls) - {start.agent} for line in home.events(name)
+    ]
     planned = home.planned_jobs()
     end = End(
         replies=[arrives(reply, events) for reply in replies],
@@ -104,11 +108,12 @@ def _converse(
             for job in planned
             if job.schedule.at is None and job.nextRunAtMs
         ],
-        calls=tool_calls(events),
+        calls=calls,
+        helper_calls=tool_calls(helped),
         forms=forms,
         began=began,
     )
-    return end, events
+    return end, events + helped
 
 
 def _before_midnight() -> date:

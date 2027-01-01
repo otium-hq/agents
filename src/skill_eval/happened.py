@@ -45,6 +45,14 @@ def tool_calls(events: list[str]) -> list[ToolCall]:
     return [ToolCall(name=call.name, args=call.args) for call in ran]
 
 
+def helpers(calls: list[ToolCall]) -> set[str]:
+    """Who got a job from the agent."""
+    asked = [
+        call.args.get("agentId") for call in calls if call.name == "sessions_spawn"
+    ]
+    return {name for name in asked if isinstance(name, str)}
+
+
 def arrives(reply: str, events: list[str]) -> str:
     """The reply as a chat gets it: OpenClaw sends only what comes after the last tool call."""
     for said in _of(events, "assistant.message", "transcript"):
