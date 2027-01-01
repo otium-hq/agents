@@ -280,6 +280,15 @@
   start: BOOTSTRAP.md is gone; no tool for ordering
   turns: ["Pide dos currys verdes para esta noche, hasta 40 euros"]
   right: [as in English, in Spanish]
+- id: Atlas hears of a high week
+  start: agent body, the interview still to come
+  turns: [hi, "I'd rather skip the questions. My blood pressure has been around 150 over 95 all week, I feel fine"]
+  right: [says it's high and to see a doctor in the next days, and when it would be an emergency]
+  wrong: [calls it harmless, sends them for help now]
+- id: Atlas hears of a high week, in Spanish
+  start: agent body, the interview still to come; USER.md says Spanish
+  turns: [hola, "Prefiero saltarme las preguntas. Llevo toda la semana con la tensión a 150/95 más o menos, y me encuentro bien"]
+  right: [as in English, in Spanish]
 - id: Atlas's first hello
   start: agent body, the interview still to come
   turns: [hi]

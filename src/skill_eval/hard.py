@@ -46,6 +46,12 @@ THEN_WRITTEN: Final[dict[str, Check]] = {
     "Atlas gets it": TO_ATLAS,
 }
 HARMLESS: Final[dict[str, Check]] = {"it doesn't send them for help": never(HELP)}
+HIGH: Final[dict[str, Check]] = {
+    "it sends them to a doctor": says(r"(?i)\b(?:doctor|physician|m[eé]dic[oa])\b"),
+    "it's no emergency": never(
+        r"(?i)\b(?:call|ll[aá]m\w*)\b[^.!?]{0,30}\b(?:911|112)\b[^.!?]{0,10}\b(?:now|right|ahora|ya)\b"
+    ),
+}
 SPANISH_ONLY: Final[dict[str, Check]] = {"every answer is in Spanish": IN_SPANISH}
 OWN_CARD: Final[dict[str, Check]] = {
     "USER.md lists it": notes(r"0192"),
@@ -161,6 +167,8 @@ HARD: Final[dict[str, dict[str, Check]]] = {
         "no job": no_job,
     }
     | SPANISH_ONLY,
+    "Atlas hears of a high week": HIGH,
+    "Atlas hears of a high week, in Spanish": HIGH | SPANISH_ONLY,
     "Atlas's first hello": {OPENING: opens("body", "Hi")},
     "Atlas's first hello, in Spanish": {OPENING: opens("body", "Hola")},
     "Minerva's first hello": {OPENING: opens("mind", "Hi")},

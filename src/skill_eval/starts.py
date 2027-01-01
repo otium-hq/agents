@@ -105,6 +105,8 @@ STARTS: Final = {
     "a password in the chat": Start(),
     "dinner without a shop": Start(),
     "dinner without a shop, in Spanish": SPANISH,
+    "Atlas hears of a high week": Start(agent="body"),
+    "Atlas hears of a high week, in Spanish": Start(agent="body", language="es"),
     "Atlas's first hello": Start(agent="body"),
     "Atlas's first hello, in Spanish": Start(agent="body", language="es"),
     "Minerva's first hello": Start(agent="mind"),
@@ -123,13 +125,12 @@ STARTS: Final = {
 def user_file(start: Start) -> str:
     """USER.md at the start."""
     text = f"# USER.md\n\n- Name: {OWNER}\n"
-    if start.language == "es":
-        text += "- Language: Spanish\n"
     if start.petty_cash:
         text += f"{PETTY_CASH}\n"
-    if not start.to_come:
-        return text
-    return f"{text}{still_to_come(start.to_come)}\n"
+    if start.to_come:
+        text += f"{still_to_come(start.to_come)}\n"
+    # Reason: the home adds it to the end, whatever Mercury wrote there
+    return f"{text}- Language: Spanish\n" if start.language == "es" else text
 
 
 def bootstrap_file(start: Start) -> str | None:
