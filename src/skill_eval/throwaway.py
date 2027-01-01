@@ -97,12 +97,11 @@ def throwaway(
         docker("cp", "-", f"{NAME}:/", stdin=state(setup, user, first))
         docker("start", NAME)
         ready = f"timeout {READY_S} sh -c 'until curl -sf 127.0.0.1:18789/readyz; do sleep 1; done'"
-        try:
-            docker("exec", NAME, "sh", "-c", ready, seconds=READY_S + 30)
-        except RuntimeError as error:
-            # Reason: the container is about to go, and its last words with it
-            raise RuntimeError(docker("logs", "--tail", "15", NAME)) from error
+        docker("exec", NAME, "sh", "-c", ready, seconds=READY_S + 30)
         yield
+    except RuntimeError as error:
+        # Reason: the container is about to go, and its last words with it
+        raise RuntimeError(docker("logs", "--tail", "15", NAME)) from error
     finally:
         docker("rm", "-f", "-v", NAME)
 
