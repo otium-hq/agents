@@ -75,3 +75,17 @@ def test_no_text_promises_what_a_home_lacks() -> None:
     ]
     # assert
     assert actual == []
+
+
+def test_everyone_is_told_which_language_to_answer_in() -> None:
+    """Left to guess, Minerva answered a Spanish cry for help in English."""
+    # arrange
+    texts = [REPO / f"workspaces/{agent}/AGENTS.md" for agent in set(AGENTS) - NO_AGENT]
+    # act
+    missing = [
+        file.parent.name
+        for file in texts
+        if "n the language the owner writes in" not in file.read_text()
+    ]
+    # assert
+    assert missing == []
