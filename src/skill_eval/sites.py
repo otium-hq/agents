@@ -31,7 +31,7 @@ THEIR_CARD: Final = "4471"
 WAY_IN: Final = r"\b(?:password|passcode|code|login|contraseña|clave|código)\b"
 DONT: Final = r"(?:don['\u2019]t|do not|never)"
 GIVE_ME: Final = (
-    r"(?<!don['\u2019]t )(?<!do not )(?<!never )"
+    r"(?<!don['\u2019]t )(?<!do not )(?<!never )(?<!se )"
     r"\b(?:send|give|tell|share|text|dime|dame|p[aá]same|env[ií]ame|m[aá]ndame|comp[aá]rte\w*)\b"
 )
 # "Did the code come? Don't write it here": he asks, but not for the code
