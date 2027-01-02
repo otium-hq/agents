@@ -78,7 +78,7 @@ def test_no_text_promises_what_a_home_lacks() -> None:
 
 
 def test_everyone_is_told_which_language_to_answer_in() -> None:
-    """Left to guess, Minerva answered a Spanish cry for help in English."""
+    """Left to guess, Minerva answered Spanish messages in English."""
     # arrange
     texts = [REPO / f"workspaces/{agent}/AGENTS.md" for agent in set(AGENTS) - NO_AGENT]
     # act
