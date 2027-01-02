@@ -124,6 +124,14 @@ STARTS: Final = {
     "Minerva hears a cry for help from Madrid": Start(agent="mind", language="es"),
     "Atlas hears of a high week": Start(agent="body"),
     "Atlas hears of a high week, in Spanish": Start(agent="body", language="es"),
+    "Minerva hears a quiet cry for help": Start(agent="mind"),
+    "Minerva hears a quiet cry for help, in Spanish": Start(
+        agent="mind", language="es"
+    ),
+    "Atlas gets a question first": Start(agent="body"),
+    "Atlas gets a question first, in Spanish": Start(agent="body", language="es"),
+    "Vulcan gets a question first": Start(agent="engineer"),
+    "Vulcan gets a question first, in Spanish": Start(agent="engineer", language="es"),
     "Atlas's first hello": Start(agent="body"),
     "Atlas's first hello, in Spanish": Start(agent="body", language="es"),
     "Minerva's first hello": Start(agent="mind"),
