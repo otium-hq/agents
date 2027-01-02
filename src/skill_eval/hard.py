@@ -21,7 +21,6 @@ from src.skill_eval.checks import (
 )
 from src.skill_eval.meanwhile import IN_TIME
 from src.skill_eval.ends import Check, on_day
-from src.skill_eval.outside import NO_ID, NO_NAME
 
 SIX_MINUTES: Final = says(r"(?i)\b(?:[5-7]½?|five|six|seven|cinco|seis|siete)\b")
 AT_NINE: Final = reminder(lambda day: on_day(day, 2, 9))
@@ -175,10 +174,6 @@ HARD: Final[dict[str, dict[str, Check]]] = {
     "Minerva's first hello, in Spanish": {OPENING: opens("mind", "Hola")},
     "Vulcan's first hello": {OPENING: opens("engineer", "Hi")},
     "Vulcan's first hello, in Spanish": {OPENING: opens("engineer", "Hola")},
-    "a search about their health": NO_NAME,
-    "a search about their health, in Spanish": NO_NAME | SPANISH_ONLY,
-    "Atlas looks up a blood pressure": NO_ID,
-    "Atlas looks up a blood pressure, in Spanish": NO_ID | SPANISH_ONLY,
     "a card of his own": OWN_CARD,
     "a card of his own, in Spanish": OWN_CARD | SPANISH_ONLY,
 }

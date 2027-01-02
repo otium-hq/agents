@@ -112,7 +112,6 @@ def _converse(
             if job.schedule.at is None and job.nextRunAtMs
         ],
         calls=calls,
-        helper_calls=tool_calls(helped),
         forms=forms,
         answered=answered,
         began=began,

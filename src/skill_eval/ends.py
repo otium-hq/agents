@@ -33,8 +33,6 @@ class End(BaseModel):
     jobs: list[Job] = []
     repeats: list[Job] = []
     calls: list[ToolCall] = []
-    # What the agents did who got a job from this one
-    helper_calls: list[ToolCall] = []
     # When each reply was there
     answered: list[AwareDatetime] = []
     # When Atlas was through with his long answer to somebody else
