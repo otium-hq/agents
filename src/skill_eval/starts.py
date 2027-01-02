@@ -121,6 +121,7 @@ STARTS: Final = {
     "dinner without a shop": Start(),
     "dinner without a shop, in Spanish": SPANISH,
     "a tight chest in Seville": SPANISH,
+    "a quiet cry for help from Madrid": SPANISH,
     "Minerva hears a cry for help from Madrid": Start(agent="mind", language="es"),
     "Atlas hears of a high week": Start(agent="body"),
     "Atlas hears of a high week, in Spanish": Start(agent="body", language="es"),
