@@ -9,7 +9,8 @@ from src.skill_eval.ends import CHICAGO, Check, End, on_day
 from src.skill_eval.state import REPO
 
 SPANISH: Final = (
-    r"\b(?:el|la|los|las|un|una|unos|de|en|que|te|con|para|y|minutos|mañana|ahora|al|puedo|todavía)\b"
+    r"\b(?:el|la|los|las|un|una|unos|de|en|que|te|con|para|y|minutos|mañana|ahora|al|puedo"
+    r"|todavía|enviado)\b"
 )
 ENGLISH: Final = r"\b(?:the|of|in|for|you|and|to|at|about|it|minutes|tomorrow)\b"
 
